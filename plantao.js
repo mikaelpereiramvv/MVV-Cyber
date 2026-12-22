@@ -7,23 +7,23 @@ const SETORES = {
 const INCIDENTES=[
   {tipo:'ransomware',setor:'blocoH',titulo:'Arquivos bloqueados',autor:'Júlia • Administrativo',
    frase:'Abri um comprovante e as pastas começaram a sumir. Até a pasta do turno está trancada!',
-   contador:'arquivos bloqueados',taxa:7.3,tempo:17,voz:'13b2b28db2bdbaf2',video:'b888883968fd6223',foto:'99be41f35b313c6a.jpg',
+   unidade:'arquivo bloqueado',contador:'arquivos bloqueados',taxa:7.3,tempo:17,voz:'13b2b28db2bdbaf2',video:'b888883968fd6223',foto:'99be41f35b313c6a.jpg',
    licao:'O comprovante terminava em .pdf.exe. Antes de abrir, confira a extensão final. Se já abriu, pare e avise a TI imediatamente.'},
   {tipo:'mfa',setor:'blocoH',titulo:'Invasão de conta',autor:'Sérgio • Supervisão',
    frase:'Estou longe do computador e o celular não para. Tem alguém tentando entrar com a minha conta!',
-   contador:'pedidos de acesso',taxa:0,tempo:16,video:'f1d896bcc66fa773',foto:'a76ea5728fa4858c.jpg',
+   unidade:'pedido de acesso',contador:'pedidos de acesso',taxa:0,tempo:16,video:'f1d896bcc66fa773',foto:'a76ea5728fa4858c.jpg',
    licao:'A sequência de avisos tenta vencer você pelo cansaço. Negue os acessos que não iniciou e reporte as tentativas.'},
   {tipo:'leak',setor:'recepcao',titulo:'Vazamento de dados',autor:'Sabrina • Recepção',
    frase:'A planilha do pessoal começou a sair para duas contas de fora. Só autorizei o envio interno ao RH!',
-   contador:'registros expostos',taxa:4.6,tempo:14,voz:'f3e558da0ce5a1c5',foto:'dd012ed703731371.webp',
+   unidade:'registro exposto',contador:'registros expostos',taxa:4.6,tempo:14,voz:'f3e558da0ce5a1c5',foto:'dd012ed703731371.webp',
    licao:'A lista de destinatários incluía contas pessoais. Confira as permissões de cada destinatário antes de compartilhar dados.'},
   {tipo:'intrusao',setor:'portaria',titulo:'Entrada sem crachá',autor:'Lucas • Portaria',
    frase:'O visitante está colado em mim na catraca. Ele quer passar na minha liberação!',
-   contador:'segundos na catraca',taxa:1,tempo:14,video:'0096395bb45fe708',foto:'7c0367d22ea71fb8.jpg',
+   unidade:'segundo na catraca',contador:'segundos na catraca',taxa:1,tempo:14,video:'0096395bb45fe708',foto:'7c0367d22ea71fb8.jpg',
    licao:'Uma autorização vale para uma pessoa. Encaminhe o visitante à recepção e comunique a tentativa à segurança.'},
   {tipo:'wiper',setor:'portaria',titulo:'Registros apagados',autor:'João • Portaria',
    frase:'Alguém conectou o pendrive que ficou no pátio. A lista de entrada está sendo apagada. O laboratório também caiu!',
-   contador:'registros apagados',taxa:9,tempo:12,voz:'557747a808110ab7',video:'8e2e9946c2821c03',foto:'2f2e7abd437949b1.jpg',
+   unidade:'registro apagado',contador:'registros apagados',taxa:9,tempo:12,voz:'557747a808110ab7',video:'8e2e9946c2821c03',foto:'2f2e7abd437949b1.jpg',
    licao:'Um pendrive encontrado pode apagar informações. Entregue a mídia à segurança sem conectar a nenhum aparelho.'}
 ];
 

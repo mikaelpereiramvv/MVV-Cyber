@@ -273,6 +273,7 @@ function liveText(){
   write('#clock',clock(g.elapsed));write('#health',Math.ceil(g.integrity)+'%');
   $('.integrity i').style.width=g.integrity+'%';$('.integrity').classList.toggle('low',g.integrity<38);
   write('#loss',Math.floor(g.count).toLocaleString('pt-BR'));
+  write('#counter',Math.floor(g.count)===1?r.unidade:r.contador);
   write('#sectors',g.phase==='rest'?'Estável':g.exposed.size+(g.exposed.size===1?' foco':' focos'));
   if(lastEvent&&g.elapsed>=eventUntil){$('#mapmsg').hidden=true;lastEvent='';}
   if(g.phase==='rest'){write('#nexttime',(g.index===4?'Resultado':'Próximo alerta')+' em '+Math.ceil(g.until-secs)+'s');return;}
@@ -365,7 +366,7 @@ function finish(lost){
   voice?.pause();$('#feed video')?.pause();sendMap();
   tone(!lost);
   const report=game.results.map(a=>`<details><summary>${INCIDENTES[a.round].titulo} • ${a.seconds}s</summary>
-   <p>${a.count} ${INCIDENTES[a.round].contador}. ${a.spread?'Houve agravamento do incidente.':'O ataque ficou restrito ao foco inicial.'}</p>
+   <p>${a.count} ${a.count===1?INCIDENTES[a.round].unidade:INCIDENTES[a.round].contador}. ${a.spread?'Houve agravamento do incidente.':'O ataque ficou restrito ao foco inicial.'}</p>
    <p>${INCIDENTES[a.round].licao}</p></details>`).join('');
   const best=Math.round(game.integrity*10+game.results.reduce((n,a)=>n+Math.max(0,100-a.seconds*2)+a.blocked*25,0));
   let record=best;
