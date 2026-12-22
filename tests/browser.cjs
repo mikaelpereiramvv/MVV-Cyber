@@ -12,7 +12,7 @@ const base=process.env.BASE_URL || 'http://127.0.0.1:8080/';
    p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
    const click=(a,i)=>p.locator('[data-a="'+a+'"]'+(i===undefined?'':'[data-i="'+i+'"]')).first().click({timeout:8000});
    const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'largura excedida');
-   await p.goto(base);await p.evaluate(()=>document.fonts.ready);await fit();
+   await p.goto(base+'investigacao.html');await p.evaluate(()=>document.fonts.ready);await fit();
    await shot('capa');await click('gallery');
    for(let i=0;i<5;i++){
     await click('film',i);

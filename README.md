@@ -1,18 +1,22 @@
 # MVV Cyber • Operação Escudo Verde
 
-A campanha **Carga 047** começa antes da saída do primeiro caminhão. Uma falsa entrega, um e-mail, um aplicativo, pedidos de login e um áudio contradizem os registros do turno. Examine os dados e decida como responder. No fim, monte o relato de incidente.
+Escolha **Assumir o plantão** para começar na Mina Serrote. O primeiro alerta parte do Bloco H. O mapa acompanha o ataque em tempo real enquanto os vídeos, as chamadas e os registros mostram o impacto nas equipes. As conexões, os setores e os contadores são simulados.
 
 ## Para jogar
 
-Abra a página inicial. A investigação funciona sem câmera, aplicativo instalado ou conta. Cada decisão insegura abre uma etapa de recuperação. O diário distingue decisões seguras de primeira das corrigidas. Ao avançar, o navegador salva apenas os índices das escolhas já concluídas. Para outra pessoa usar o mesmo dispositivo, escolha **Recomeçar** na capa e confirme. O resultado é educativo e local.
+- Acione a TI pelo rádio. Os círculos vermelhos indicam os terminais comprometidos. O ataque avança pelas linhas até os alvos amarelos. Toque nos destinos para protegê-los durante o deslocamento da equipe. Com a TI conectada, toque nos focos vermelhos para coordenar o isolamento com a equipe autorizada.
+- Negue as três solicitações de acesso inesperadas deslizando para a esquerda ou tocando em **Negar**. Revogue os dois compartilhamentos externos e mantenha o canal autorizado do RH. Deslize a trava da catraca até o fim ou use a tecla End. No último ataque, acompanhe os dois focos simultâneos.
+- A demora agrava o incidente. Se a integridade zerar, retome a ocorrência com reforço. Entre os ataques, há oito segundos para conferir o aprendizado. A pausa interrompe a simulação e permite reduzir a velocidade pela metade. Ao trocar de aba, o jogo pausa. O ritmo reduzido fica fora do recorde.
+- A maquete carrega sobre o mapa tático. Se o dispositivo não oferecer WebGL, o mapa mantém a partida jogável. A câmera fica reservada ao **Modo clássico**.
+- Em um caso real, siga as orientações locais e comunique a equipe responsável. A intervenção nos terminais é representada do ponto de vista da TI. O jogo não coleta credenciais nem aciona sistemas da empresa.
 
-O modo **Maquete 3D** conserva a experiência anterior, com nove casos independentes, vozes, cartilha, pinos de investigação, resposta a incidentes e realidade aumentada opcional. A sessão da maquete recomeça ao recarregar. **Vídeos** permite conferir os cinco clipes silenciosos sem precisar errar de propósito.
+O modo clássico mantém os nove casos com realidade aumentada opcional. A investigação anterior fica disponível em [Carga 047](investigacao.html), separada do plantão. As pontuações ficam no navegador. O plantão recomeça ao recarregar a página.
 
 ## Publicação no GitHub Pages
 
-1. Use a branch `jogo/carga-047` com os arquivos na raiz. Em outro repositório, extraia o ZIP e suba o conteúdo completo, incluindo a pasta de recursos.
+1. Use a branch `jogo/ataques-ao-vivo` com os arquivos na raiz. Em outro repositório, extraia o ZIP e suba o conteúdo completo, incluindo a pasta de recursos.
 2. Abra **Settings → Pages → Build and deployment**. Selecione **Deploy from a branch**, a branch do jogo e **/ (root)**. Salve.
-3. Acesse o endereço indicado pelo GitHub ao terminar a publicação. Confira a galeria e entre na investigação.
+3. Acesse o endereço indicado pelo GitHub ao terminar a publicação. Confira a galeria e assuma o plantão.
 
 O projeto usa caminhos relativos. A página inicial e os recursos devem ficar juntos. Revise a visibilidade do site antes de publicar. O Pages pode expor o conteúdo mesmo a partir de um repositório privado e sua disponibilidade depende do plano. A publicação interna também pode ser feita pelo Docker. [Documentação do GitHub Pages](https://docs.github.com/pt/pages/getting-started-with-github-pages/creating-a-github-pages-site).
 
@@ -31,8 +35,8 @@ Um servidor estático também funciona. Para uma prévia local sem Docker, execu
 
 ## Verificação da entrega
 
-- Execute `node tests/campanha.cjs` para validar os percursos da campanha sem instalar dependências.
-- Em uma máquina com Chrome, instale o Playwright com `npm install --no-save playwright@1.56.1`. Com o servidor rodando, execute `node tests/browser.cjs`. O teste usa 390 e 1366 pixels, reprodução de vídeo, persistência e WebGL. Para mudar o endereço, defina `BASE_URL` com a barra final.
+- Execute `node tests/plantao.cjs` e `node tests/campanha.cjs` para validar os percursos da campanha sem instalar dependências.
+- Em uma máquina com Chrome, instale o Playwright com `npm install --no-save playwright@1.56.1`. Com o servidor rodando, execute `node tests/tempo-real.cjs` e `node tests/browser.cjs`. O teste usa 390 e 1366 pixels, reprodução de vídeo, persistência e WebGL. Para mudar o endereço, defina `BASE_URL` com a barra final.
 - Verifique os cinco vídeos na rede e no aparelho de destino. A galeria e a maquete usam os mesmos MP4 em H.264 Main, 4:2:0, com metadados no início. O navegador pode exigir um toque para reproduzir, especialmente com movimento reduzido. Em falha de decodificação há uma imagem de reserva. Na maquete, use **Fichas → Portaria · Cancela** para conferir a cena de acesso.
 - Para o servidor, consulte [IMPLANTACAO.md](IMPLANTACAO.md). A câmera da maquete depende de HTTPS ou localhost e do suporte do dispositivo. A simulação não envia dados à TI.
 

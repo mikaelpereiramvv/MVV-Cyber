@@ -22,21 +22,6 @@ const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+pat
 const num = n => String(n).padStart(2,'0');
 const button = (a,label,style='') => '<button class="'+style+'" data-a="'+a+'">'+label+'</button>';
 const next = (action,label) => button(action,label+icon('arrow'),'cta');
-const key = 'mvv.serrote.carga047.v1';
-function load() {
-  try {
-    const data = JSON.parse(localStorage.getItem(key));
-    if (Array.isArray(data) && data.length<=casos.length &&
-      data.every(i => Number.isInteger(i) && i>=0 && i<3)) return data;
-  } catch {}
-  return [];
-}
-let dial='', branch=0;
-let log = load(), saved = true, sound = false, ctx, current='home', phase, selected, choice, order, recovery, last;
-function save() {
-  try { localStorage.setItem(key,JSON.stringify(log)); saved=true; }
-  catch { saved=false; }
-}
 function tone(ok=true) {
   if (!sound) return;
   try {
@@ -58,149 +43,6 @@ function audioIcon() {
   b.innerHTML=icon(sound?'audio':'mute');
   b.setAttribute('aria-pressed',String(sound));
   b.title=sound?'Desativar efeitos sonoros':'Ativar efeitos sonoros';
-}
-function shuffled(length) {
-  const arr=Array.from({length},(_,i)=>i);
-  for(let i=length-1;i>0;i--) {
-    const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];
-  }
-  return arr;
-}
-function page(name,content) {
-  current=name;
-  document.body.className=name;
-  $('#journal').hidden=name==='home';
-  main.innerHTML=content;
-  main.focus({preventScroll:true}); window.scrollTo(0,0);
-}
-function home() {
-  page('home',`<div class="cover">
-    <div class="overline"><i></i>Operação<i></i></div>
-    <h1>Escudo<br><em>Verde</em></h1>
-    <p>Alguém quer desviar a carga 047. Investigue as pistas e proteja a equipe da Mina Serrote.</p>
-    ${next('start',log.length===6?'Ver resultado':log.length?'Continuar investigação':'Iniciar investigação')}
-    <div class="links"><a href="./turno.html">${icon('cube')}Maquete 3D</a>
-    ${button('gallery',icon('film')+'Vídeos')}</div>
-  </div>
-  <footer><span>${icon('pin')}Mina Serrote <b>/</b> AL</span>
-  <span>${log.length?num(log.length)+' de 06 concluídos':'06 capítulos'} <b>/</b> ${log.length?button('reset','Recomeçar'):'Segurança cibernética'}</span></footer>`);
-}
-function intro() {
-  page('intro',`<div class="introcopy"><div class="kicker">${icon('radio')} 05:40 &nbsp; / &nbsp; Canal da operação</div>
-  <h1>Carga 047</h1>
-  <p>O primeiro caminhão ainda está na balança quando Lia, a supervisora do turno, chama pelo rádio.</p>
-  <blockquote>“Tem duas rotas pra mesma carga. Só assinei uma. Descubra de onde saiu a outra antes de abrir a cancela.”</blockquote>
-  <p>Você está de plantão. Confira as pistas em cada setor e escolha como agir. O rádio acaba de tocar na portaria.</p>
-  ${next('begin','Atender chamado')}</div>`);
-}
-function begin() {
-  if(log.length===casos.length) return finish();
-  if(log.length===4) {
-    branch=210+Math.floor(Math.random()*80);
-    casos[4].pistas[2][2]='Ramal '+branch+' • Supervisão. A equipe de plantão também atende por ele.';
-    casos[4].pistas[0][2]='A mensagem pede retorno pelo ramal '+(branch+1)+'. A gravação pode ser imitada.';
-  }
-  selected=new Set(); last=null; phase='inspect'; choice=null;
-  order=shuffled(3); recovery=shuffled(2);
-  scene();
-}
-function echo() {
-  switch(log.length) {
-    case 1: return log[0]===0?'O visitante ficou do lado de fora. Mesmo assim, alguém conhece o endereço da expedição.':'A segurança está revisando a entrada que você relatou.';
-    case 2: return log[1]===2?'Com o computador reserva bloqueado, a equipe depende do tablet de Beto.':'';
-    case 3: return log[2]===0?'O acesso do aplicativo foi recusado. As notificações, porém, continuam.':'A TI está verificando a permissão que Beto concedeu.';
-    case 4: return log[3]===1?'A TI investiga a sessão que foi aprovada. Até lá, verifique quem está falando.':'';
-    case 5: return log[4]===2?'Inclua a ordem incorreta que chegou ao motorista.':'';
-    default: return '';
-  }
-}
-function scene() {
-  const c=casos[log.length];
-  page('field',`<section class="chapter">
-    <div class="track"><span>Carga 047</span><div>${casos.map((_,i)=>'<i class="'+(i<log.length?'done':i===log.length?'here':'')+'"></i>').join('')}</div> ${num(log.length+1)} / 06</div>
-    <article class="story">
-      <div class="shot"><img src="assets/operacao/${c.foto}.webp" alt=""><span>${icon('pin')} ${c.lugar} &nbsp; / &nbsp; ${c.hora}</span></div>
-      <h1>${c.titulo}</h1>
-      <blockquote>${c.fala}</blockquote><p>${c.relato}</p>
-      ${echo()?'<small>'+echo()+'</small>':''}
-    </article>
-    <section class="file" tabindex="-1"></section>
-    </section>`);
-  renderFile(false);
-}
-function renderFile(focus=true) {
-  const c=casos[log.length], f=$('.file');
-  let html=`<div class="filetag"><span>${icon(c.icone)}${c.fonte}</span>EV–${num(log.length+1)}</div>`;
-  if(phase==='inspect') {
-    html+=`<h2>${c.marcar?'Faça sua seleção':'Examine as pistas'}</h2><p>${c.pedido}</p><div class="rows">`;
-    html+=c.pistas.map(([l,t],i)=>`<button data-a="clue" data-i="${i}" aria-pressed="${selected.has(i)}"><span><small>${l}</small>${t}</span>${icon(selected.has(i)?'check':c.marcar?'paper':'search')}</button>`).join('');
-    html+=`</div><div role="status" id="hint">${last===null?(c.marcar?'Escolha dois itens.':'Toque em cada registro para ler os detalhes.'):c.pistas[last][2]}</div>
-      <button class="cta" data-a="decide" ${selected.size<2?'disabled':''}>${c.marcar?'Conferir seleção':'Tomar decisão'} ${icon('arrow')}</button>`;
-  } else if(phase==='decide') {
-    html+=`<h2>${c.pergunta}</h2>${actions(order,c.acoes.map(x=>x[0]))}${button('inspect',icon('back')+'Rever pistas','text')}`;
-  } else if(phase==='dial') {
-    html+='<h2>Ligue para a supervisão</h2><p>A carga está em espera. Digite o ramal da lista interna no telefone simulado.</p>';
-    html+='<div class="phone"><output aria-live="polite" id="digits">_ _ _</output><div>';
-    for(const d of '123456789') html+=button('digit',d);
-    html+=button('erase','Limpar')+button('digit','0')+button('call','Ligar')+'</div></div>';
-    html+='<div id="hint" role="status">Consulte os registros se precisar.</div>'+button('inspect',icon('back')+'Rever pistas','text');
-  } else if(phase==='recover') {
-    html+=`<h2>Como reduzir o impacto?</h2><p>${c.acoes[choice][1]}</p>${actions(recovery,c.resgate)}<div id="hint" role="status">Você ainda pode agir. Escolha o próximo passo.</div>`;
-  } else {
-    html+=`<div class="stamp">${icon('check')}${choice?'Resposta corrigida':'Decisão segura'}</div><h2>${c.tema}</h2>
-      <p>${choice?c.resgate[2]:c.acoes[0][1]}</p><div class="note">${c.licao}</div>
-      <p>${c.fecho}</p>${next('next',log.length===5?'Encerrar turno':'Próximo capítulo')}`;
-  }
-  f.innerHTML=html;
-  if (focus) {
-    f.focus({preventScroll:true});
-    if (f.getBoundingClientRect().top<0 || innerWidth<850) f.scrollIntoView({block:'start'});
-  }
-}
-function actions(ids,list) {
-  return '<div class="rows options">'+ids.map((i,k)=>`<button data-a="choose" data-i="${i}"><b>${'ABC'[k]}</b>${list[i]}</button>`).join('')+'</div>';
-}
-function clue(i) {
-  const c=casos[log.length];
-  if (c.marcar && selected.has(i)) {selected.delete(i); last=null;}
-  else { selected.add(i); last=i; }
-  renderFile(false);
-  $('[data-a="clue"][data-i="'+i+'"]').focus({preventScroll:true});
-  tone();
-}
-function decide() {
-  const c=casos[log.length];
-  if(!c.chaves.every(i=>selected.has(i)) || (c.marcar && selected.size!==2)) {
-    tone(false);
-    $('#hint').textContent=c.marcar?'Revise os itens marcados. Mantenha apenas os dois que atendem ao pedido.':'Falta conferir '+c.pistas[c.chaves.find(i=>!selected.has(i))][0].toLowerCase()+'.';
-    return;
-  }
-  phase='decide'; renderFile();
-}
-function choose(i) {
-  if(phase==='decide') {
-    choice=i; phase=i?'recover':'feedback';
-    if(log.length===4 && !i){ dial=''; phase='dial'; }
-  } else if (phase==='recover') {
-    if(i) { $('#hint').textContent=casos[log.length].resgate[2]+' Tente novamente.'; tone(false); return; }
-    phase='feedback';
-  }
-  tone(!i); renderFile();
-}
-function notes() {
-  return log.map((a,i)=>`<details><summary>${num(i+1)} &nbsp; ${casos[i].tema}<small>${a?'Corrigida':'Segura'}</small></summary>
-    <p>Você escolheu “${casos[i].acoes[a][0]}”</p><p>${casos[i].acoes[a][1]}</p>
-    ${a?'<p><strong>Recuperação</strong> · '+casos[i].resgate[0]+'</p>':''}
-    <p>${casos[i].licao}</p></details>`).join('');
-}
-function finish() {
-  const safe=log.filter(i=>i===0).length;
-  page('finish',`<div class="report file"><div class="filetag"><span>${icon('book')}Diário de turno</span>06:25</div>
-    <h1>${safe===6?'Desvio evitado':'Rota recuperada'}</h1>
-    <p>${safe===6?'Você interrompeu cada tentativa antes que ela avançasse.':'Você corrigiu decisões de risco e ajudou a equipe a conter o incidente.'} A carga 047 chegou ao pátio norte.</p>
-    <div class="counts"><div><b>${safe}/6</b> decisões seguras de primeira</div><div><b>${6-safe}</b> ${safe===5?'correção':'correções'} no turno</div></div>
-    <h2>O que levar para o trabalho</h2>${notes()}
-    <div class="links">${button('reset',icon('reset')+'Jogar de novo')}<a href="./turno.html">${icon('cube')}Maquete 3D</a></div></div>`);
 }
 const films=[
   ['Na catraca','0096395bb45fe708','7c0367d22ea71fb8','Um visitante tenta entrar com uma caixa. Confira a autorização individual.'],
@@ -224,41 +66,352 @@ function popup(title,html) {
   dialog.innerHTML=`<div class="filetag"><span>MVV Cyber</span><button aria-label="Fechar" data-a="close">${icon('close')}</button></div><h2 id="dialogTitle">${title}</h2>${html}`;
   dialog.showModal(); dialog.scrollTop=0;
 }
-dialog.onclose=()=>dialog.replaceChildren();
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');
-  if(!b || b.disabled) return;
-  const i=Number(b.dataset.i);
-  switch(b.dataset.a) {
-    case 'home': if(current==='field') popup('Voltar ao início?','<p>Seu progresso fica salvo até o último capítulo concluído. O capítulo atual recomeça.</p>'+next('leave','Voltar ao início')); else home(); break;
-    case 'leave': dialog.close(); home(); break;
-    case 'start': log.length?begin():intro(); tone(); break;
-    case 'begin': begin(); tone(); break;
-    case 'clue': clue(i); break;
-    case 'decide': decide(); break;
-    case 'digit': if(dial.length<3) dial+=b.textContent; $('#digits').textContent=dial.padEnd(3,'_').split('').join(' ');tone();break;
-    case 'erase': dial=''; $('#digits').textContent='_ _ _';break;
-    case 'call':
-      if(dial===String(branch)) {phase='feedback';tone();renderFile();}
-      else {
-        $('#hint').textContent=Number(dial)===branch+1?'Esse ramal veio da mensagem suspeita. Consulte a lista interna.':'Confira os três dígitos no diretório da equipe e tente de novo.';
-        dial=''; $('#digits').textContent='_ _ _'; tone(false);
-      }
-      break;
-    case 'choose': choose(i); break;
-    case 'inspect': phase='inspect'; renderFile(); break;
-    case 'next': log.push(choice); save(); begin(); break;
-    case 'audio': sound=!sound; audioIcon(); tone(); break;
-    case 'journal': popup('Diário de turno',`<p>${log.length} de 6 capítulos concluídos. ${saved?'O progresso é salvo neste navegador ao avançar cada capítulo.':'O navegador impediu o salvamento. O progresso dura só nesta página.'}</p>`+notes()); break;
-    case 'reset': popup('Recomeçar a campanha?','<p>Isso apaga as decisões da carga 047 neste navegador.</p>'+next('new','Apagar e recomeçar')); break;
-    case 'new': dialog.close(); log=[]; save(); intro(); break;
-    case 'help': popup('Como jogar',`<p><b>Na campanha</b>, toque nos registros para conferir detalhes. Em algumas etapas, marque dois itens. Toque de novo para desmarcar.</p><p>Escolha sua ação. Se houver risco, pratique a recuperação. Não há contagem regressiva. O diário guarda os capítulos concluídos neste navegador.</p><p><b>Na maquete 3D</b>, investigue nove casos independentes pelos pinos ou por Fichas. A câmera é opcional. O progresso desse modo vale para a sessão.</p><p>Os vídeos da maquete são silenciosos. As ilustrações e situações são fictícias. Em caso real, use os canais oficiais da empresa.</p>`); break;
-    case 'gallery': popup('Cenas da maquete','<div id="film"></div><div class="filmList">'+films.map(([title],k)=>`<button data-a="film" data-i="${k}">${num(k+1)} · ${title}</button>`).join('')+'</div>'); film(0); break;
-    case 'film': film(i); break;
-    case 'close': dialog.close(); break;
+
+Object.assign(paths,{
+ pause:'M8 5v14M16 5v14',play:'M6 4l13 8-13 8z',shield:'M12 2 3 5v6q0 7 9 11 9-4 9-11V5zM8 11l3 3 5-5',
+ target:'M19 12a7 7 0 1 0-14 0 7 7 0 1 0 14 0M12 2v5m0 10v5M2 12h5m10 0h5',
+ broken:'M4 4l16 16M4 14l-1 1a4 4 0 0 0 6 6l3-3M20 10l1-1a4 4 0 0 0-6-6l-3 3'
+});
+let sound=true,ctx,voice,game,paused=false,slow=false,angle=0,frame,prev=0,heartbeat=0;
+let coords={}, ready3D=false, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastEvent='',eventUntil=0,displayed='',shakeTimer,dragStart,watch=0;
+const clock=t=>num(Math.floor(t/60))+':'+num(Math.floor(t%60));
+const write=(sel,str)=>{const el=$(sel);if(el&&el.textContent!==String(str))el.textContent=str;};
+function home(){
+  document.body.className='home';
+  main.innerHTML=`<div class="cover">
+    <div class="overline"><i></i>Operação<i></i></div>
+    <h1>Escudo<br><em>Verde</em></h1>
+    <p>A Mina Serrote está sob ataque. Acione a equipe, intercepte as ameaças e mantenha a operação de pé.</p>
+    ${next('start','Assumir o plantão')}
+    <div class="links"><a href="./turno.html">${icon('cube')}Modo clássico</a>
+    ${button('gallery',icon('film')+'Vídeos')}</div>
+  </div><footer><span>${icon('pin')}Mina Serrote <b>/</b> AL</span><span>05 ataques <b>/</b> Tempo real</span></footer>`;
+}
+function pulse(freq,length=.12,vol=.05,end=freq){
+  if(!sound||paused)return;
+  try{
+    ctx ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    const t=ctx.currentTime,o=ctx.createOscillator(),v=ctx.createGain();
+    o.type='triangle';o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(end,t+length);
+    v.gain.value=.001;v.gain.linearRampToValueAtTime(vol,t+.015);
+    v.gain.exponentialRampToValueAtTime(.001,t+length);o.connect(v).connect(ctx.destination);
+    o.start();o.stop(t+length+.01);
+  }catch{}
+}
+function radioClip(){
+  voice?.pause();voice=null;
+  if(!game.round.voz||!sound||paused)return;
+  voice=new Audio('assets/media/'+game.round.voz+'.mp3');
+  voice.volume=.74;voice.play().catch(()=>{});
+}
+function sendMap(){
+  if(!game||!ready3D)return;
+  $('#world').contentWindow.postMessage({channel:'cerco',spots:SETORES,paused:paused||['lost','end'].includes(game.phase),
+    kind:game.round.tipo,hot:[...game.exposed],safe:[...game.closed,...game.shields],dark:game.index>=2,angle},'*');
+}
+window.addEventListener('message',e=>{
+  if(!game||e.source!==$('#world')?.contentWindow||e.origin!==location.origin)return;
+  if(e.data?.channel==='maquete-pronta'){ready3D=true;sendMap();}
+  if(e.data?.channel==='maquete-pontos'){
+    coords=e.data.points;$('#field').classList.add('model');write('#viewmode','Maquete 3D');
+    position();
   }
 });
-$('#journal').innerHTML=icon('book')+'<span>Diário</span>';
-$('#journal').setAttribute('aria-label','Diário de turno');
+function position(){
+  for(const [k,s] of Object.entries(SETORES)){
+    const [x,y]=coords[k]||s.slice(3);
+    const b=$('#node-'+k);
+    b.style.left=Math.max(12,Math.min(88,x))+'%';
+    b.style.top=Math.max(16,Math.min(84,y))+'%';
+  }
+}
+function start(){
+  document.body.className='control';
+  main.innerHTML=`<section class="monitor">
+    <div class="hud">
+      <span class="brand"><img src="escudo.svg" alt="">MVV <span>CYBER</span></span>
+      <div class="integrity"><small>Integridade <strong id="health">100%</strong></small><div><i></i></div></div>
+      <span class="time">T + <b id="clock">00:00</b></span>
+      ${button('audio',icon(sound?'audio':'mute'))}${button('pause',icon('pause'))}
+    </div>
+    <div id="field">
+      <iframe id="world" title="Maquete da Mina Serrote" aria-hidden="true" tabindex="-1"></iframe>
+      <canvas id="flow" aria-hidden="true"></canvas>
+      <div class="maphead"><span><i></i> Mina Serrote</span><span id="viewmode">Mapa tático</span></div>
+      <div id="sites">${Object.entries(SETORES).map(([k,[label]])=>`<button data-a="site" data-k="${k}" id="node-${k}"><i></i><span>${label}</span></button>`).join('')}</div>
+      <div class="rotate">${button('left','↶')}${button('right','↷')}</div>
+      <div id="mapmsg" role="status"></div>
+    </div>
+    <aside class="dispatch">
+      <div class="headcase"><span id="wave"></span><span class="red" id="status"></span></div>
+      <h1 id="title"></h1>
+      <div id="feed"></div>
+      <div id="source"></div>
+      <div class="meter"><div><strong id="loss">0</strong> <span id="counter"></span></div><span id="sectors"></span></div>
+      <div id="activity"></div>
+    </aside>
+    <div class="commands">
+      <div><small id="role">Rádio do turno</small><div id="order" aria-live="polite"></div></div>
+      <button id="call" data-a="call"></button>
+    </div>
+  </section>`;
+  for(const [action,name] of Object.entries({audio:'Som do plantão',pause:'Pausar',left:'Girar à esquerda',right:'Girar à direita'}))
+    $('main [data-a="'+action+'"]').setAttribute('aria-label',name);
+  main.focus({preventScroll:true});
+  coords={};ready3D=false;angle=0;paused=false;
+  $('#world').src='turno.html?plantao';
+  position();newRound();
+  cancelAnimationFrame(frame);prev=performance.now();frame=requestAnimationFrame(loop);
+}
+function newRound(){
+  game=new Plantao();game.notify=onEvent;
+  onEvent('start');
+}
+function log(msg,n=3){
+  lastEvent=msg;eventUntil=game.elapsed+n;
+  write('#mapmsg',msg);$('#mapmsg').hidden=false;
+}
+function cinematic(){
+  const r=game.round;
+  $('#feed').innerHTML=(r.video?`<video playsinline loop muted preload="auto" poster="assets/media/${r.foto}" src="assets/media/${r.video}.mp4"></video>`:`<img alt="" src="assets/media/${r.foto}">`)+
+    `<span>CAM ${num(game.index+1)} • ${SETORES[r.setor][0]}</span>`;
+  const v=$('#feed video');
+  if(v){
+    v.muted=true;v.onerror=()=>{const still=new Image();still.src=v.poster;still.alt='';v.replaceWith(still);$('#feed button')?.remove();};
+    const toggle=document.createElement('button');toggle.dataset.a='video';
+    const update=()=>{toggle.innerHTML=icon(v.paused?'play':'pause');toggle.setAttribute('aria-label',v.paused?'Reproduzir cena':'Pausar cena');};
+    toggle.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();
+    v.onplay=v.onpause=update;update();$('#feed').append(toggle);
+    if(!reduced)v.play().catch(()=>{});
+  }
+  $('#source').innerHTML='<b>'+r.autor+'</b> “'+r.frase+'”';
+}
+function onEvent(type,k){
+  const name=SETORES[k]?.[0],g=game,r=g.round;
+  const alarms=['start','breach','spread'];
+  if(alarms.includes(type)){
+    pulse(740,.52,.12,310);heartbeat=0;
+    $('#field').classList.add('hit');clearTimeout(shakeTimer);
+    shakeTimer=setTimeout(()=>$('#field')?.classList.remove('hit'),530);
+  }
+  if(type==='start'){
+    displayed='';watch=-1;
+    $('.monitor').classList.remove('clear');
+    write('#wave','Ocorrência '+num(g.index+1)+' / 05');write('#status','Ao vivo');
+    write('#title',r.titulo);write('#counter',r.contador);cinematic();radioClip();
+    log(r.tipo==='wiper'?'Dois focos simultâneos':r.titulo+' • '+SETORES[r.setor][0],3.2);
+  }else if(type==='clear'){
+    voice?.pause();tone();$('.monitor').classList.add('clear');
+    write('#status','Contido');write('#title','Ameaça contida');
+    $('#feed video')?.pause();$('#feed button')?.remove();
+    $('#feed').innerHTML='<img src="assets/operacao/local-'+(g.index===4?3:1)+'.webp" alt=""><span>Canal seguro</span>';
+    $('#source').innerHTML='<b>Central • TI</b> '+r.licao;
+    log('Setores protegidos',3);
+  }else if(type==='lost'||type==='end'){finish(type==='lost');return;}
+  else if(type==='push'){pulse(930,.17,.08);log('Novo pedido no celular',1.7);}
+  else if(type==='breach'||type==='spread')log(g.physical?'Acesso indevido • Segurança a caminho':'Ataque avançou • '+name);
+  else if(type==='radio'){tone();log(g.physical?'Segurança acionada':'TI acionada • Canal aberto',2);}
+  else if(type==='arrived'){tone();log(g.physical?'Segurança em posição':'Equipe de resposta conectada',2);}
+  else if(type==='shield'||type==='isolate'){tone();log(name+(type==='shield'?' • Barreira ativa':' • Terminal isolado'),2);}
+  else if(type==='internal'){tone(false);log('Canal autorizado do RH • Mantenha ativo');}
+  else if(type==='clean'){log('Setor sem ameaça • Continue monitorando');}
+  else if(type==='needCall'){tone(false);log('Acione a TI pelo rádio primeiro');}
+  else if(type==='wait'){log('TI a caminho • Proteja os destinos amarelos');}
+  else if(type==='device'){log('Interrompa a atividade no painel primeiro');}
+  else if(type==='gate'||type==='deny'||type==='revoke'){tone();log({gate:'Catraca travada',deny:'Acesso negado',revoke:'Compartilhamento removido'}[type],1.3);}
+  updatePanel();sendMap();
+}
+function updatePanel(){
+  const g=game,r=g.round;
+  for(const [k,[label]] of Object.entries(SETORES)){
+    const el=$('#node-'+k);
+    const state=g.closed.has(k)?'closed':g.shields.has(k)?'safe':g.exposed.has(k)?'hot':g.routes.some(a=>a.dest===k)?'risk':'idle';
+    if(el.className===state)continue;
+    el.className=state;
+    el.firstChild.innerHTML=state==='hot'?'!':icon({risk:'target',safe:'shield',closed:'check',idle:'cube'}[state]);
+    el.setAttribute('aria-label',label+' • '+({hot:'sob ataque',closed:'contido',safe:'protegido',idle:'normal',risk:'em risco'}[state]));
+  }
+  const rest=g.phase==='rest', call=$('#call');
+  call.disabled=g.called&&!rest;
+  call.dataset.a=rest?'advance':'call';
+  call.innerHTML=rest?'Avançar '+icon('arrow'):g.called?icon('check')+(g.ready?(g.physical?'Segurança':'TI conectada'):'A caminho'):icon('radio')+(g.physical?'Chamar segurança':'Chamar TI');
+  let role=g.called?'Equipe de resposta':'Rádio do turno',order;
+  if(rest){role='Lição do turno';order=r.licao;}
+  else if(!g.called)order=g.physical?'Trave a catraca e avise a segurança.':'Chame a TI. O ataque já está em andamento.';
+  else if(g.task){
+    order={mfa:'Deslize os avisos para a esquerda ou toque em Negar.',leak:'Revogue os dois acessos externos. Mantenha o RH conectado.',intrusao:'Arraste a trava até o fim para bloquear a passagem.'}[r.tipo];
+  }else if(!g.ready)order=g.routes.length?'Toque nos alvos amarelos para proteger os setores antes da chegada do ataque.':'Equipe a caminho. Monitore a operação.';
+  else order=g.routes.length?'Isole os focos vermelhos na maquete. Os alvos amarelos ainda podem ser protegidos.':'Toque nos focos vermelhos para isolar os terminais atingidos.';
+  write('#role',role);write('#order',order);
+  const panel=$('#activity');
+  const fingerprint=[g.index,g.phase,g.pending.join(),g.sent,[...g.danger].join(),g.gate].join('|');
+  if(displayed===fingerprint)return;
+  displayed=fingerprint;
+  if(rest){
+    const a=g.results.at(-1);
+    panel.innerHTML=`<div class="summary">Resposta em <b>${a.seconds}s</b> • ${a.spread?'Incidente agravado':'Sem agravamento'}</div><div id="nexttime"></div>`;
+    $('#source').innerHTML='<b>Central • TI</b> '+['O bloqueio parou. A equipe já está recuperando as cópias.','O celular silenciou. A equipe vai revisar as sessões.','O envio externo cessou. A TI vai apurar os dados expostos.','A segurança assumiu a portaria. Chegou um alerta no computador de João.','Os registros restantes estão protegidos. A mina volta a operar.'][g.index];
+  }else if(r.tipo==='mfa'){
+    panel.innerHTML=g.pending.length?`<div id="push"><span>${icon('phone')} Login VPN • ${g.pending[0]} de 3 <small>Novo aparelho</small></span>${button('deny','Negar')}</div>`:'<div class="summary">'+(g.sent===3?'Pedidos negados':'Monitorando novas solicitações…')+'</div>';
+  }else if(r.tipo==='leak'){
+    const destinations={rh:'RH • interno',externo:'Conta pessoal',publico:'Link público'};
+    panel.innerHTML='<div class="shares">'+g.links.map(key=>`<button data-a="revoke" data-k="${key}" ${key!=='rh'&&!g.danger.has(key)?'disabled':''}>${destinations[key]}<b>${key!=='rh'&&!g.danger.has(key)?'Revogado':'Revogar'}</b></button>`).join('')+'</div>';
+  }else if(g.physical){
+    panel.innerHTML=g.gate?'<div class="summary">Catraca travada</div>':'<label class="gate">Arraste para travar <input aria-label="Trava da catraca" type="range" value="0" min="0" max="100" step="5" id="bolt"></label>';
+  }else panel.innerHTML='<div id="filelog"></div><small id="routes"></small>';
+}
+function liveText(){
+  const g=game,secs=g.time,r=g.round;
+  write('#clock',clock(g.elapsed));write('#health',Math.ceil(g.integrity)+'%');
+  $('.integrity i').style.width=g.integrity+'%';$('.integrity').classList.toggle('low',g.integrity<38);
+  write('#loss',Math.floor(g.count).toLocaleString('pt-BR'));
+  write('#sectors',g.phase==='rest'?'Estável':g.exposed.size+(g.exposed.size===1?' foco':' focos'));
+  if(lastEvent&&g.elapsed>=eventUntil){$('#mapmsg').hidden=true;lastEvent='';}
+  if(g.phase==='rest'){write('#nexttime',(g.index===4?'Resultado':'Próximo alerta')+' em '+Math.ceil(g.until-secs)+'s');return;}
+  if(g.called&&!g.ready)write('#role','Equipe a caminho • '+Math.ceil(g.arrival-secs)+'s');
+  if(g.task&&!g.breach)write('#status','Risco em '+Math.ceil(r.tempo-secs)+'s');
+  else write('#status',g.breach?'Crítico':'Ao vivo');
+  if($('#filelog')){
+    const n=Math.floor(g.count), wiping=r.tipo==='wiper';
+    if(Math.floor(secs*2)!==watch){
+      watch=Math.floor(secs*2);
+      const files=wiping?['entrada','visitantes','controle','acessos']:['contrato','romaneio','pesagem','turno','estoque'];
+      $('#filelog').innerHTML=[0,1,2].map((off)=>Math.max(0,n-off)).map(i=>'<div><b>'+(wiping?'APAGADO':'BLOQUEADO')+'</b> '+files[i%files.length]+'_'+String(i+1).padStart(3,'0')+(wiping?'.csv':'.xlsx.lock')+'</div>').join('');
+    }
+    const next=g.routes.reduce((t,a)=>Math.min(t,a.duration+a.start-secs),Infinity);
+    write('#routes',Number.isFinite(next)?'Propagação em '+Math.ceil(next)+'s':'Sem conexões expostas');
+  }
+}
+function draw(){
+  const c=$('#flow'),w=c.clientWidth,h=c.clientHeight, d=Math.min(2,devicePixelRatio);
+  if(!w||!h)return;
+  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){
+    c.width=Math.round(w*d);c.height=Math.round(h*d);
+  }
+  const pen=c.getContext('2d');pen.setTransform(d,0,0,d,0,0);pen.clearRect(0,0,w,h);
+  const points={};
+  for(const k in SETORES){
+    const b=$('#node-'+k);points[k]=[b.offsetLeft,b.offsetTop];
+  }
+  const time=game.elapsed;
+  pen.lineCap='round';
+  const dot=(x,y,r,col)=>{pen.fillStyle=col;pen.beginPath();pen.arc(x,y,r,0,Math.PI*2);pen.fill();};
+  if(!$('#field').classList.contains('model')){
+    pen.strokeStyle='#87ebcb6e';pen.lineWidth=1;
+    for(const [a,b] of [['portaria','blocoH'],['portaria','usina'],['usina','lab'],['lab','recepcao'],['recepcao','blocoH']]){
+      pen.beginPath();pen.moveTo(...points[a]);pen.lineTo(...points[b]);pen.stroke();
+    }
+  }
+  for(const l of game.routes){
+    const [x,y]=points[l.src],[u,v]=points[l.dest],bend=Math.min(72,Math.hypot(x-u,y-v)*.21);
+    const p=Math.min(1,(game.time-l.start)/l.duration);
+    const at=t=>[x+(u-x)*t,y+(v-y)*t-4*bend*t*(1-t)];
+    const stroke=(stop,color,width)=>{
+      pen.beginPath();pen.moveTo(x,y);
+      pen.quadraticCurveTo(x+(u-x)*stop/2,y+((v-y)/2-2*bend)*stop,...at(stop));
+      pen.lineWidth=width;pen.strokeStyle=color;pen.stroke();
+    };
+    stroke(1,'#0b1317ca',8);pen.setLineDash([4,7]);stroke(1,'#ffce72',2);pen.setLineDash([]);
+    stroke(p,'#ff392e',5);stroke(p,'#ffa493',2);
+    if(!reduced)for(let i=0;i<3;i++)dot(...at(((time*.54+i/3)%1)*p),3,'#fff4e4');
+    pen.shadowColor='#ff2616';pen.shadowBlur=13;dot(...at(p),7,'#ff3021');dot(...at(p),3.5,'#fff6d8');pen.shadowBlur=0;
+  }
+  for(const k of game.exposed){
+    const [x,y]=points[k],a=reduced?.45:time%1;
+    pen.lineWidth=2;pen.strokeStyle='rgba(255,85,65,'+(1-a)+')';pen.beginPath();pen.arc(x,y,22+a*27,0,Math.PI*2);pen.stroke();
+  }
+}
+function loop(now){
+  const dt=Math.max(0,Math.min(1,(now-prev)/1000));prev=now;
+  if(!game||paused||['lost','end'].includes(game.phase))return;
+  game.tick(dt*(slow?.5:1));
+  if(['lost','end'].includes(game.phase))return;
+  liveText();draw();
+  if(game.phase==='live'&&game.elapsed>=heartbeat){
+    heartbeat=game.elapsed+(game.exposed.size>1?.67:1.32);pulse(90,.22,.075,42);
+  }
+  frame=requestAnimationFrame(loop);
+}
+let resumeVideo=false;
+function pause(){
+  if(paused||!game||!['live','rest'].includes(game.phase))return;
+  paused=true;cancelAnimationFrame(frame);sendMap();
+  const v=$('#feed video');resumeVideo=v&&!v.paused;v?.pause();voice?.pause();
+  popup('Plantão em pausa',`<p>${game.round.frase}</p>
+  <p>${$('#order').textContent}</p>
+  <p>O vermelho indica um foco ativo. O amarelo marca o próximo destino do ataque. A equipe de TI pode proteger esses destinos enquanto se desloca.</p>
+  <label class="slow"><input type="checkbox" id="slow" ${slow?'checked':''}> Reduzir a velocidade pela metade</label>
+  ${next('resume','Retomar plantão')}${button('exit','Sair para o início','text')}`);
+}
+function resume(){
+  if(!paused)return;
+  paused=false;sendMap();
+  if(resumeVideo)$('#feed video')?.play().catch(()=>{});
+  if(voice&&sound&&game.phase==='live'&&!voice.ended)voice.play().catch(()=>{});
+  prev=performance.now();frame=requestAnimationFrame(loop);
+}
+function finish(lost){
+  voice?.pause();$('#feed video')?.pause();sendMap();
+  tone(!lost);
+  const report=game.results.map(a=>`<details><summary>${INCIDENTES[a.round].titulo} • ${a.seconds}s</summary>
+   <p>${a.count} ${INCIDENTES[a.round].contador}. ${a.spread?'Houve agravamento do incidente.':'O ataque ficou restrito ao foco inicial.'}</p>
+   <p>${INCIDENTES[a.round].licao}</p></details>`).join('');
+  const best=Math.round(game.integrity*10+game.results.reduce((n,a)=>n+Math.max(0,100-a.seconds*2)+a.blocked*25,0));
+  let record=best;
+  if(!lost&&!slow)try{record=Math.max(best,Number(localStorage.getItem('mvv.plantao.recorde'))||0);localStorage.setItem('mvv.plantao.recorde',String(record));}catch{}
+  dialog.innerHTML=`<div class="filetag"><span>MVV Cyber • ${clock(game.elapsed)}</span>Mina Serrote</div>
+    <h2 id="dialogTitle">${lost?'Operação interrompida':'Mina sob controle'}</h2>
+    <p>${lost?'A integridade chegou a zero. A equipe vai retomar este incidente com reforço. '+game.round.licao:'A equipe conteve os cinco incidentes. '+(slow?'Plantão em ritmo reduzido.':'Você fez '+best+' pontos. Recorde local de '+record+'.')}</p>
+    ${lost?'':report}
+    ${next(lost?'retry':'restart',lost?'Repetir a ocorrência':'Novo plantão')}${button('exit','Voltar ao início','text')}`;
+  dialog.showModal();dialog.scrollTop=0;
+}
+function exitGame(){
+  cancelAnimationFrame(frame);voice?.pause();game=null;paused=false;dialog.close();home();audioIcon();
+}
+document.addEventListener('input',e=>{
+  if(e.target.id==='slow')slow=e.target.checked;
+  if(e.target.id==='bolt'&&Number(e.target.value)===100)game.closeGate();
+});
+document.addEventListener('pointerdown',e=>{
+  if(e.target.closest('#push')&&!e.target.closest('button'))dragStart=e.clientX;
+});
+document.addEventListener('pointerup',e=>{
+  if(dragStart!=null&&dragStart-e.clientX>45&&!paused)game?.deny();
+  dragStart=null;
+});
+document.addEventListener('pointercancel',()=>dragStart=null);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  switch(b.dataset.a){
+    case 'home':home();break;
+    case 'start':tone();start();break;
+    case 'site':game.act(b.dataset.k);break;
+    case 'call':game.call();break;
+    case 'deny':game.deny();break;
+    case 'revoke':game.revoke(b.dataset.k);break;
+    case 'advance':if(game.phase==='rest')game.begin();break;
+    case 'left':case 'right':angle=Math.max(-.26,Math.min(.26,angle+(b.dataset.a==='left'?-.13:.13)));sendMap();break;
+    case 'pause':pause();break;
+    case 'exit':exitGame();break;
+    case 'retry':case 'restart':
+      dialog.close();if(b.dataset.a==='retry')game.begin(true);else newRound();
+      prev=performance.now();frame=requestAnimationFrame(loop);break;
+    case 'audio':sound=!sound;audioIcon();b.innerHTML=icon(sound?'audio':'mute');b.setAttribute('aria-pressed',String(sound));
+      if(!sound)voice?.pause();else tone();break;
+    case 'help':popup('Plantão em tempo real',`<p>Durante o ataque, use o rádio e aja na maquete. Proteja os destinos amarelos e isole os terminais vermelhos quando a TI chegar.</p><p>Negue pedidos de login, corte envios indevidos e trave a catraca. O ataque continua enquanto você age. A pausa permite jogar em ritmo reduzido.</p><p>Esta é uma simulação. Na empresa, informe o incidente pelos canais oficiais e deixe as intervenções técnicas com a equipe autorizada.</p>`);break;
+    case 'gallery':popup('Cenas da mina','<div id="film"></div><div class="filmList">'+films.map(([title],k)=>`<button data-a="film" data-i="${k}">${num(k+1)} · ${title}</button>`).join('')+'</div>');film(0);break;
+    case 'film':film(Number(b.dataset.i));break;
+    case 'close':case 'resume':dialog.close();break;
+  }
+});
+dialog.onclose=()=>{dialog.replaceChildren();resume();};
+dialog.oncancel=e=>{if(game&&['end','lost'].includes(game.phase))e.preventDefault();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!dialog.open&&game){e.preventDefault();pause();}
+});
 $('[data-a="help"]').innerHTML=icon('help');
-audioIcon(); home();
+audioIcon();home();

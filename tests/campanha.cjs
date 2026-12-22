@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const source = ['casos.js','jogo.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
+const source = ['casos.js','arquivo.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
 for (const path of [0,1,2]) {
   const nodes=new Map();
   function querySelector(key){

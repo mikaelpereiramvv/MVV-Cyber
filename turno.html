@@ -1216,7 +1216,7 @@ window.dzIncident = function (sc, fb, raw) {
         <h2>Operação Escudo Verde · RA</h2>
       </div>
       <p>O turno começa na <strong>Mina Serrote</strong>. Investigue mensagens suspeitas, confira autorizações e proteja a equipe. Jogue na tela ou projete a mina sobre a mesa com a câmera.</p>
-      <a href="./index.html" style="color:#245038;text-decoration:underline">Voltar à campanha</a>
+      <a href="./index.html" style="color:#245038;text-decoration:underline">Voltar ao início</a>
       <div id="loadMsg" role="status">Carregando gráficos realistas…</div>
       <button class="btn primary" id="btnStartAR" type="button" style="padding:12px;font-size:15px;" disabled>
         📷 Iniciar Realidade Aumentada
@@ -2756,7 +2756,7 @@ const PLAYBOOK = {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   } catch (err) {
-    $('#loadMsg').textContent = 'A maquete precisa de WebGL. Ative a aceleração gráfica ou volte à campanha para jogar sem WebGL.';
+    $('#loadMsg').textContent = 'A maquete precisa de WebGL. Ative a aceleração gráfica ou volte ao início para jogar em modo tático.';
     return;
   }
   renderer.setClearColor(0x000000, 0);
@@ -4299,7 +4299,69 @@ function tickSpread(dt) {
   const _rayFromCam = new THREE.Raycaster(), _planeTable = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.64), _hitPt = new THREE.Vector3();
 
   const splashScreen = $('#splash'), caseDialog = $('#modal');
+  // A maquete continua renderizando enquanto as ocorrências evoluem no painel.
+  const aoVivo = location.search === '?plantao' && parent !== window;
+  let liveState=null, liveAngle=0, lastView='', livePause=false;
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(aoVivo){
+    document.documentElement.style.background='transparent';
+    document.body.style.background='transparent';
+    $('#splash').style.display='none';
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
+    renderer.shadowMap.enabled=false;
+    window.addEventListener('message',e=>{
+      if(e.source!==parent||e.origin!==location.origin||e.data?.channel!=='cerco')return;
+      livePause=e.data.paused;
+      if(!WORLD || !e.data.spots)return;
+      const old=liveState; liveState=e.data;
+      $('#splash').hidden=true;
+      ntTarget=liveState.dark ? .72 : .13;
+      for(const [k,[,x,z]] of Object.entries(liveState.spots)){
+        const before=old?.hot.includes(k),after=liveState.hot.includes(k);
+        if(Boolean(before)!==after)burst(x,.6,z,after?[0xff4325,0xffa110]:[0x36ffbc,0xecfff1],48,1,1.45,-1.2);
+      }
+      for(const sc of SCENARIOS)reactNPC(sc,liveState.hot.includes(WORLD.tintMap[sc.id]));
+    });
+    readyP.then(()=>{if(WORLD)parent.postMessage({channel:'maquete-pronta'},'*');});
+  }
+  function liveView(dt,t){
+    if(!liveState)return;
+    const s=liveState,F=WORLD.fx;
+    const aim=Math.max(-.26,Math.min(.26,s.angle));
+    liveAngle=reduced?aim:liveAngle+(aim-liveAngle)*(1-Math.exp(-dt*4));
+    const wobble=reduced?0:Math.sin(t*.28)*.022;
+    const rot=liveAngle+wobble;
+    const size=Math.max(.08,Math.min(camera.aspect*1.04,1.1)*(.97-Math.abs(rot)*.22));
+    camera.position.set(0,6.8,5.9);camera.lookAt(0,.2,0);
+    camera.fov=49;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    worldGroup.position.set(0,-.12,-.22);worldGroup.rotation.y=rot;worldGroup.scale.setScalar(size);
+    worldGroup.updateMatrixWorld();
+    const pulse=reduced ? .65 : (.5+.5*Math.sin(t*5.2));
+    const points={};
+    for(const [k,[,x,z]] of Object.entries(s.spots)){
+      const point=worldGroup.localToWorld(new THREE.Vector3(x,.62,z)).project(camera);
+      points[k]=[Math.round((point.x+1)*500)/10,Math.round((1-point.y)*500)/10];
+      const hot=s.hot.includes(k),safe=s.safe.includes(k);
+      for(const m of WORLD.tints[k]){
+        m.emissive.setHex(hot?0xff2313:safe?0x1aefaf:m.userData.e0||0);
+        m.emissiveIntensity=hot ? .26+.54*pulse:safe ? .18:m.userData.ei0||0;
+      }
+    }
+    const key=s.hot[0];
+    F.lock.visible=!!key&&s.kind==='ransomware';F.cloud.visible=F.beam.visible=!!key&&s.kind==='leak';
+    F.warn.visible=!!key;alarmLight.intensity=0;
+    if(key){
+      const [,x,z]=s.spots[key];F.warn.position.set(x,.04,z);F.warn.scale.setScalar(1.5+pulse);
+      F.lock.position.set(x,1.35,z);F.lock.rotation.y=t*.9;
+      F.cloud.position.set(x,1.95,z);F.cloud.rotation.y=-t*.8;F.beam.position.set(x,.95,z);
+      alarmLight.position.copy(worldGroup.localToWorld(new THREE.Vector3(x,1.1,z)));
+      alarmLight.intensity=.6+pulse;alarmLight.distance=3;
+    }
+    const view=JSON.stringify(points);
+    if(view!==lastView){parent.postMessage({channel:'maquete-pontos',points},'*');lastView=view;}
+  }
   function renderFrame(timestamp, xrFrame) {
+    if(aoVivo&&(!liveState||livePause))return;
     const dt = Math.min(0.05, clock.getDelta()); T += dt;
     if (!XR.active && (!splashScreen.hidden || !caseDialog.hidden)) {
       tickSpread(dt);
@@ -4371,6 +4433,7 @@ function tickSpread(dt) {
     sun.target.position.copy(worldGroup.position);
 
     const activeCam = renderer.xr.isPresenting ? renderer.xr.getCamera(camera) : camera;
+    if(aoVivo)liveView(dt,T);
     renderer.render(scene, camera);
 
     // posição 2D dos pinos sobre a maquete 3D

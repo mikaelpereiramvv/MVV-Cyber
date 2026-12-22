@@ -1,7 +1,7 @@
 name: Testar campanha e vídeos
 on:
   push:
-    branches: [jogo/carga-047]
+    branches: [jogo/ataques-ao-vivo]
 permissions:
   contents: read
 jobs:
@@ -12,12 +12,13 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: node tests/campanha.cjs
+      - run: node tests/campanha.cjs && node tests/plantao.cjs
       - run: docker compose up -d --build --wait --wait-timeout 45
       - run: |
           curl --retry 5 --retry-all-errors -fsS http://127.0.0.1:8080/ -o /dev/null
           curl -fsS -r 0-99 -D - http://127.0.0.1:8080/assets/media/0096395bb45fe708.mp4 -o /dev/null | grep '206 Partial Content'
       - run: npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.56.1
+      - run: node tests/tempo-real.cjs
       - run: node tests/browser.cjs
       - if: always()
         uses: actions/upload-artifact@v4

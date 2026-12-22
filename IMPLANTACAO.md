@@ -1,6 +1,6 @@
 # Operação Escudo Verde na intranet
 
-Publique todos os HTML, CSS, JS e SVG da raiz e a pasta `assets/` completa, preservando os caminhos relativos. A campanha está em `index.html` e a maquete em `turno.html`. Consulte o [guia de publicação](README.md). A aplicação pode ficar em um subdiretório, por exemplo `/treinamentos/escudo-verde/`. O servidor entrega arquivos estáticos. O motor Three.js r128, as fontes, imagens, vídeos e vozes acompanham o jogo. Os endereços suspeitos nas telas de investigação fazem parte da simulação.
+Publique todos os HTML, CSS, JS e SVG da raiz e a pasta `assets/` completa, preservando os caminhos relativos. O plantão está em `index.html` e usa `turno.html?plantao` para exibir a maquete do próprio site. Permita o carregamento de quadros da mesma origem. A maquete clássica fica em `turno.html`. Consulte o [guia de publicação](README.md). A aplicação pode ficar em um subdiretório, por exemplo `/treinamentos/escudo-verde/`. O servidor entrega arquivos estáticos. O motor Three.js r128, as fontes, imagens, vídeos e vozes acompanham o jogo. Os endereços suspeitos nas telas de investigação fazem parte da simulação.
 
 ## O que conferir no servidor
 
@@ -11,12 +11,12 @@ Publique todos os HTML, CSS, JS e SVG da raiz e a pasta `assets/` completa, pres
 | Realidade aumentada | A ancoragem nativa requer suporte simultâneo a sessão imersiva, detecção de superfícies e interface HTML sobre a cena. A alternativa com vídeo e orientação do aparelho oferece uma aproximação visual. |
 | Portal corporativo | Prefira abrir o jogo diretamente. Se o portal incorporar um iframe, confira as permissões de câmera, sensores e XR no portal e no navegador. |
 | Distribuição | Habilite compressão no HTML, JS e CSS. Preserve os tipos MIME dos arquivos, inclusive WebP, WOFF2, MP3 e MP4. Verifique a reprodução de vídeo e áudio na rede corporativa. O HTML usa scripts e estilos embutidos e imagens de dados, o que exige compatibilidade com a política de conteúdo do portal. |
-| Sessão | A campanha salva capítulos concluídos no navegador. Na maquete, pontuação e certificado são locais e recarregar a página inicia outro turno. Não há autenticação, histórico por empregado, sincronização entre aparelhos ou registro de conclusão no servidor. |
+| Sessão | O plantão salva o recorde local e recomeça ao recarregar. A investigação opcional salva capítulos concluídos no navegador. Na maquete, pontuação e certificado são locais e recarregar a página inicia outro turno. Não há autenticação, histórico por empregado, sincronização entre aparelhos ou registro de conclusão no servidor. |
 | Aceite em campo | Em aparelhos corporativos, confira a leitura das pistas, a resposta ao toque, o tempo até habilitar a entrada, a permissão de câmera, a ancoragem, o áudio e o retorno à partida depois de trocar de aplicativo. |
 
 ## Percurso de homologação
 
-1. Abra a página na intranet com acesso à internet externa bloqueado. Selecione **Maquete 3D**. Entre sem câmera, ouça o briefing e inicie o turno.
+1. Abra a página na intranet com acesso à internet externa bloqueado. Selecione **Modo clássico**. Entre sem câmera, ouça o briefing e inicie o turno.
 2. Abra um pino ou use **Fichas**. Inspecione uma pista e escolha uma resposta. Conclua a segunda decisão daquele caso.
 3. Após a primeira investigação, atenda à chamada da balança. Compare o pedido de mudança de destino com o tíquete e confirme por um canal independente.
 4. Em outro caso, escolha uma resposta insegura. Confira o impacto, acione a TI e complete as três etapas de resposta.
