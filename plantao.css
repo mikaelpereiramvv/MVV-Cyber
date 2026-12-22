@@ -131,3 +131,98 @@
  #sites button span{font-size:11px;top:88%}
  .shares button{font-size:14px}.shares button b{padding:5px;font-size:13px}
 }
+
+/* O rádio ocupa a área das câmeras e deixa a maquete visível. */
+.context,.bridge,.reviewIntro,.routeOption{font:400 16px/1.32 var(--sans)}
+.context{margin:9px 0 0;padding:9px 11px;border-left:2px solid var(--gold);background:#febf5010;color:#ffe2ae}
+.bridge{color:#e7ebe1;padding:10px 0;border-top:1px solid var(--border)}
+.routeOption,.reviewIntro{border:1px solid #fcce8155;background:#07191699;color:#e5eee5;padding:10px 13px;border-radius:5px;width:100%;margin-bottom:8px;text-align:left}
+.routeOption{display:block}
+.routeOption b,.routeOption span,.reviewIntro small{display:block}
+.routeOption b{color:var(--gold);margin-bottom:3px}
+.routeOption:hover,.routeOption[aria-pressed=true]{border-color:var(--lime);background:#123d34}
+.routeOption[aria-pressed=true] b{color:var(--lime)}
+.reviewIntro{display:flex;align-items:center;gap:14px;color:var(--gold)}
+.reviewIntro small{color:#dae1db;font-size:14px}
+#sites button.available{--c:#ffda92;z-index:2}
+#sites button.chosen{--c:#7bffcd;z-index:3}
+#sites button:is(.available,.chosen) i{width:41px;height:41px;border:2px solid;box-shadow:0 0 0 4px #102320aa,0 0 16px currentColor}
+#sites button.available i{background:#734512}
+#sites button.chosen i{background:#09543c}
+#call[data-a=advance]:disabled{display:flex;border:1px solid #ffffff30;color:#d2dfd8;background:transparent}
+#casebook{grid-area:info;min-height:0;min-width:0;overflow:auto;background:#10251f;color:#f0f1e7;border-left:1px solid var(--border);scrollbar-color:#7b9d8e #0e241e;outline:none}
+.casebar,.casebar span,.recTitle,.items button,.directory span,.copies div{display:flex;align-items:center}
+.casebar,.directory span,.copies div{justify-content:space-between}
+.casebar{position:sticky;top:0;z-index:2;background:#172f28;border-bottom:1px solid #69867d66;padding:6px 18px;gap:10px}
+.casebar span,.recTitle,#caseStatus,.casetext blockquote small,#selected{font:600 12px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.65px}
+.casebar span,.recTitle{gap:9px}
+.casebar span{color:var(--gold)}
+.casebar button{font:600 15px var(--sans);min-height:40px}
+.casetext{padding:18px clamp(15px,1.5vw,28px) 24px;font:400 17px/1.4 var(--sans)}
+.casetext h2{margin:0 0 12px;color:#fff3d3}
+#caseStatus:not(:empty){display:block;color:#ffa599;margin-bottom:10px}
+.casetext .lead{color:#e5eee6}
+.casetext .handoff{color:var(--lime);margin-top:12px}
+.casetext blockquote{border-left:2px solid #6d9085;background:#05171266;padding:11px 14px;margin:14px 0;color:#e8fee9;font:400 17px/1.4 var(--sans)}
+.casetext blockquote small{display:block;margin-bottom:6px;color:var(--gold)}
+.casetext blockquote:last-of-type{border-color:var(--gold)}
+.record{background:url("grao.svg"),#f4ecd7;color:#182c26;padding:16px;border-radius:4px;box-shadow:0 3px 14px #0005;overflow-wrap:anywhere}
+.recTitle{color:#235443;padding-bottom:10px;border-bottom:1px dashed #4a6f6380}
+.record p{margin:10px 0}
+.items{display:grid;gap:8px}
+.items button{border:1px solid #9b9d83;background:#fffcf2a6;border-radius:4px;gap:10px;justify-content:flex-start;text-align:left;padding:10px;font:400 16px/1.26 var(--sans)}
+.items button span{min-width:0}
+.items b,.items code,.items strong{display:block}
+.items code{font:400 13px var(--mono);padding:4px 0}
+.items strong{font-size:15px}
+.items i{display:grid;place-items:center;width:20px;height:20px;flex:none;border-radius:3px;border:1px solid #708978}
+.items svg{width:16px;height:16px;stroke-width:3}
+.items button[aria-pressed=true]{background:#d6e6d9;border-color:#215846}
+.items button[aria-pressed=true] i{background:#215846;color:white}
+#choiceNote,.confirmed{background:#e8d7b6;padding:12px;border-left:3px solid #904718}
+#selected{margin-top:10px}
+.record [data-a=submit]{display:flex;width:100%;margin-top:13px;background:#164434;color:#fff5d8;padding:12px;border-radius:4px;font:600 17px var(--sans)}
+.directory span{padding:6px 0;border-bottom:1px solid #68736350}
+.directory b,.copies output{font:600 16px var(--mono)}
+.dialer{padding:12px;background:#19352c;border-radius:8px;margin-top:13px}
+.dialer output{display:block;background:#cddcc4;font:600 24px var(--mono);text-align:center;letter-spacing:6px;padding:5px}
+.dialer div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}
+.dialer button{background:#3c564c;color:white;border-radius:4px;font:600 16px var(--sans);height:42px}
+.dialer button:hover,.dialer button:active{background:var(--gold);color:var(--ink)}
+.copies output{display:block;margin:10px 0;padding:10px;background:#caddca}
+.copies input{display:block;min-height:40px;width:100%;margin:0;accent-color:#195641}
+.copies button{font:600 12px var(--mono);min-height:38px}
+@media(min-width:781px){
+ .reading{grid-template-columns:minmax(0,1fr) clamp(385px,35vw,520px)}
+ .dispatch #feed{max-height:20vh}
+ .summaryMode #feed{max-height:16vh}
+}
+@media(max-width:780px) and (orientation:portrait){
+ .monitor{grid-template-rows:54px minmax(235px,1fr) auto auto}
+ .monitor.reading{grid-template-rows:54px minmax(195px,1fr) clamp(310px,53dvh,620px) auto}
+ .dispatch{max-height:47dvh;overflow:auto;scrollbar-width:thin}
+ .context{font-size:14px;line-height:1.23;padding:6px 9px;margin-top:6px}
+ .dispatch #feed{min-height:95px;max-height:none}
+ .bridge,.routeOption,.reviewIntro{font-size:15px;line-height:1.22}
+ .routeOption{padding:7px 10px;margin-bottom:6px}
+ .routeOption b{margin-bottom:1px}
+ .bridge{padding:6px 0}
+ .casetext{padding-top:14px}
+ .casebar{padding:4px 14px}
+ .commands{gap:6px}
+ #call{padding:9px 12px}
+ .reading #call{display:none}
+ .reading .commands{padding-top:7px}
+ .reading #order{font-size:14px}
+ .summaryMode .meter{font-size:13px}
+ .summaryMode #mapmsg,.reading #mapmsg{display:none}
+}
+@media(max-height:630px) and (orientation:landscape){
+ .context,.bridge,.routeOption{font-size:14px}
+ .casetext{font-size:16px;padding:12px}
+ .casebar{padding:3px 10px}
+ .casebar span{font-size:10px}
+ .record{padding:12px}
+ #call{max-width:210px}
+ .commands{gap:8px}
+}

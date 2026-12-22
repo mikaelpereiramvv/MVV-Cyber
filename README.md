@@ -1,12 +1,15 @@
 # MVV Cyber • Operação Escudo Verde
 
-Escolha **Assumir o plantão** para começar na Mina Serrote. O primeiro alerta parte do Bloco H. O mapa acompanha o ataque em tempo real enquanto os vídeos, as chamadas e os registros mostram o impacto nas equipes. As conexões, os setores e os contadores são simulados.
+Escolha **Assumir o plantão** para investigar a ordem de serviço 318. Faltam 48 minutos fictícios para a troca de turno na Mina Serrote. O primeiro alerta parte do Bloco H. O mapa acompanha o ataque em tempo real enquanto os vídeos, as chamadas e os registros mostram o impacto nas equipes. As conexões, os setores e os contadores são simulados.
 
 ## Para jogar
 
 - Acione a TI pelo rádio. Os círculos vermelhos indicam os terminais comprometidos. O ataque avança pelas linhas até os alvos amarelos. Toque nos destinos para protegê-los durante o deslocamento da equipe. Com a TI conectada, toque nos focos vermelhos para coordenar o isolamento com a equipe autorizada.
-- Negue as três solicitações de acesso inesperadas deslizando para a esquerda ou tocando em **Negar**. Revogue os dois compartilhamentos externos e mantenha o canal autorizado do RH. Deslize a trava da catraca até o fim ou use a tecla End. No último ataque, acompanhe os dois focos simultâneos.
-- A demora agrava o incidente. Se a integridade zerar, retome a ocorrência com reforço. Entre os ataques, há oito segundos para conferir o aprendizado. A pausa interrompe a simulação e permite reduzir a velocidade pela metade. Ao trocar de aba, o jogo pausa. O ritmo reduzido fica fora do recorde.
+- Depois de acionar a equipe, abra **Rádio e registros**. A maquete continua visível e o tempo da simulação avança a 20% da velocidade normal durante a leitura. Feche o painel para voltar aos dispositivos. Depois de conter os focos, você tem tempo livre para concluir os registros.
+- Confira a origem de um e-mail, compare sessões abertas, monte um relato restrito, confirme uma visita por ramal e teste uma cópia de segurança. As conversas no rádio são transcrições fictícias. O painel dá retorno e permite corrigir erros.
+- Ao fim de cada uma das quatro primeiras ocorrências, escolha um destino na maquete ou no painel e confirme **Enviar equipe**. Seu reforço afeta o restante da história. Não há avanço automático.
+- Antes da primeira propagação ou agravamento há de 41 a 55 segundos de simulação, dependendo da ocorrência. Um reforço na portaria estende o prazo dela para 73 segundos. A pausa permite reduzir novamente a velocidade pela metade. Ao trocar de aba, o jogo pausa. Se a integridade zerar, retome a ocorrência com reforço.
+- O placar considera a integridade, as barreiras preventivas, os agravamentos e as correções. O tempo de leitura não gera desconto direto de pontos. O ritmo reduzido fica fora do recorde.
 - A maquete carrega sobre o mapa tático. Se o dispositivo não oferecer WebGL, o mapa mantém a partida jogável. A câmera fica reservada ao **Modo clássico**.
 - Em um caso real, siga as orientações locais e comunique a equipe responsável. A intervenção nos terminais é representada do ponto de vista da TI. O jogo não coleta credenciais nem aciona sistemas da empresa.
 

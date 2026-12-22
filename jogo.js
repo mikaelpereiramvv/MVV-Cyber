@@ -82,7 +82,7 @@ function home(){
   main.innerHTML=`<div class="cover">
     <div class="overline"><i></i>Operação<i></i></div>
     <h1>Escudo<br><em>Verde</em></h1>
-    <p>A Mina Serrote está sob ataque. Acione a equipe, intercepte as ameaças e mantenha a operação de pé.</p>
+    <p>Faltam 48 minutos para a troca de turno. Um comprovante da ordem 318 acaba de bloquear os primeiros arquivos da Mina Serrote.</p>
     ${next('start','Assumir o plantão')}
     <div class="links"><a href="./turno.html">${icon('cube')}Modo clássico</a>
     ${button('gallery',icon('film')+'Vídeos')}</div>
@@ -152,6 +152,7 @@ function start(){
       <div class="meter"><div><strong id="loss">0</strong> <span id="counter"></span></div><span id="sectors"></span></div>
       <div id="activity"></div>
     </aside>
+    <aside id="casebook" tabindex="-1" aria-label="Rádio e registros" hidden></aside>
     <div class="commands">
       <div><small id="role">Rádio do turno</small><div id="order" aria-live="polite"></div></div>
       <button id="call" data-a="call"></button>
@@ -170,7 +171,7 @@ function newRound(){
   onEvent('start');
 }
 function log(msg,n=3){
-  lastEvent=msg;eventUntil=game.elapsed+n;
+  lastEvent=msg;eventUntil=performance.now()+n*1000;
   write('#mapmsg',msg);$('#mapmsg').hidden=false;
 }
 function cinematic(){
@@ -186,7 +187,8 @@ function cinematic(){
     v.onplay=v.onpause=update;update();$('#feed').append(toggle);
     if(!reduced)v.play().catch(()=>{});
   }
-  $('#source').innerHTML='<b>'+r.autor+'</b> “'+r.frase+'”';
+  $('#source').innerHTML='<b>'+r.autor+'</b> “'+r.frase+'”'+
+    '<div class="context">'+(game.supportText||game.story.abertura)+'</div>';
 }
 function onEvent(type,k){
   const name=SETORES[k]?.[0],g=game,r=g.round;
@@ -197,21 +199,35 @@ function onEvent(type,k){
     shakeTimer=setTimeout(()=>$('#field')?.classList.remove('hit'),530);
   }
   if(type==='start'){
-    displayed='';watch=-1;
+    displayed='';watch=-1;reading=false;
+    $('.monitor').classList.remove('reading','summaryMode');
+    $('#casebook').hidden=true;$('.dispatch').hidden=false;$('.dispatch').scrollTop=0;
     $('.monitor').classList.remove('clear');
-    write('#wave','Ocorrência '+num(g.index+1)+' / 05');write('#status','Ao vivo');
+    write('#wave',g.story.hora+' • OS 318 / '+num(g.index+1));write('#status','Ao vivo');
     write('#title',r.titulo);write('#counter',r.contador);cinematic();radioClip();
     log(r.tipo==='wiper'?'Dois focos simultâneos':r.titulo+' • '+SETORES[r.setor][0],3.2);
-  }else if(type==='clear'){
-    voice?.pause();tone();$('.monitor').classList.add('clear');
-    write('#status','Contido');write('#title','Ameaça contida');
-    $('#feed video')?.pause();$('#feed button')?.remove();
-    $('#feed').innerHTML='<img src="assets/operacao/local-'+(g.index===4?3:1)+'.webp" alt=""><span>Canal seguro</span>';
-    $('#source').innerHTML='<b>Central • TI</b> '+r.licao;
-    log('Setores protegidos',3);
+  }else if(type==='review'||type==='clear'){
+    voice?.pause();tone();
+    $('.monitor').classList.add('clear','summaryMode');
+    if(type==='clear'||!reading)setReading(false);
+    if(reading)refreshContact();
+    resultPanel();
+    log(type==='clear'?'Registro concluído':'Focos contidos • Consulte o rádio',2.4);
+  }else if(type==='dispatch'){
+    tone();log('Destino • '+name,2);
+  }else if(type==='update'){
+    write('#source .context',updates[g.index]);pulse(670,.12);
+  }else if(type==='correction'){
+    tone(false);refreshContact();
+    if(g.index===3)write('#digits',g.dial.padEnd(3,'–'));
+    $('#choiceNote')?.scrollIntoView({block:'nearest'});
+    return;
+  }else if(type==='record'){
+    tone();setReading(false);
+    write('#source .context',g.story.acerto);log('Registro recebido • Central',2);
   }else if(type==='lost'||type==='end'){finish(type==='lost');return;}
   else if(type==='push'){pulse(930,.17,.08);log('Novo pedido no celular',1.7);}
-  else if(type==='breach'||type==='spread')log(g.physical?'Acesso indevido • Segurança a caminho':'Ataque avançou • '+name);
+  else if(type==='breach'||type==='spread')log(g.physical?'Acesso indevido • Segurança a caminho':g.shields.has(k)?'Barreira da usina interceptou o ataque':'Ataque avançou • '+name);
   else if(type==='radio'){tone();log(g.physical?'Segurança acionada':'TI acionada • Canal aberto',2);}
   else if(type==='arrived'){tone();log(g.physical?'Segurança em posição':'Equipe de resposta conectada',2);}
   else if(type==='secured')log('Resta um foco na rede. Isole os terminais vermelhos.');
@@ -228,39 +244,27 @@ function updatePanel(){
   const g=game,r=g.round;
   for(const [k,[label]] of Object.entries(SETORES)){
     const el=$('#node-'+k);
-    const state=g.closed.has(k)?'closed':g.shields.has(k)?'safe':g.exposed.has(k)?'hot':g.routes.some(a=>a.dest===k)?'risk':'idle';
+    const selectable=g.phase==='rest'&&Object.hasOwn(g.story.destinos,k);
+    const state=selectable?(g.assignment===k?'chosen':'available'):g.closed.has(k)?'closed':g.shields.has(k)?'safe':g.exposed.has(k)?'hot':g.routes.some(a=>a.dest===k)?'risk':'idle';
     if(el.className===state)continue;
     el.className=state;
-    el.firstChild.innerHTML=state==='hot'?'!':icon({risk:'target',safe:'shield',closed:'check',idle:'cube'}[state]);
-    el.setAttribute('aria-label',label+' • '+({hot:'sob ataque',closed:'contido',safe:'protegido',idle:'normal',risk:'em risco'}[state]));
+    el.firstChild.innerHTML=state==='hot'?'!':icon({available:'radio',chosen:'check',risk:'target',safe:'shield',closed:'check',idle:'cube'}[state]);
+    el.setAttribute('aria-label',label+' • '+({available:'receber reforço',chosen:'reforço selecionado',hot:'sob ataque',closed:'contido',safe:'protegido',idle:'normal',risk:'em risco'}[state]));
   }
-  const rest=g.phase==='rest', call=$('#call');
-  call.disabled=g.called&&!rest;
-  call.dataset.a=rest?'advance':'call';
-  call.innerHTML=rest?'Avançar '+icon('arrow'):g.called?icon('check')+(g.ready?(g.physical?'Segurança':'TI conectada'):'A caminho'):icon('radio')+(g.physical?'Chamar segurança':'Chamar TI');
-  let role=g.called?'Equipe de resposta':'Rádio do turno',order;
-  if(rest){role='Lição do turno';order=r.licao;}
-  else if(!g.called)order=g.physical?'Trave a catraca e avise a segurança.':'Chame a TI. O ataque já está em andamento.';
-  else if(g.task){
-    order={mfa:'Deslize os avisos para a esquerda ou toque em Negar.',leak:'Revogue os dois acessos externos. Mantenha o RH conectado.',intrusao:'Arraste a trava até o fim para bloquear a passagem.'}[r.tipo];
-  }else if(!g.ready)order=g.routes.length?'Toque nos alvos amarelos para proteger os setores antes da chegada do ataque.':'Equipe a caminho. Monitore a operação.';
-  else order=g.routes.length?'Isole os focos vermelhos na maquete. Os alvos amarelos ainda podem ser protegidos.':'Toque nos focos vermelhos para isolar os terminais atingidos.';
-  write('#role',role);write('#order',order);
+  setOrders();
+  if(g.phase==='rest'){showAssignment();return;}
+  if(g.phase==='review')return;
   const panel=$('#activity');
   const fingerprint=[g.index,g.phase,g.pending.join(),g.sent,[...g.danger].join(),g.gate].join('|');
   if(displayed===fingerprint)return;
-  if(!rest && r.tipo==='mfa' && g.pending.length && $('#push')){
-    write('#pushCount','Login VPN • '+g.pending[0]+' de 3');
+  if(r.tipo==='mfa' && g.pending.length && $('#push')){
+    write('#pushCount','Login VPN • '+g.pending[0]+' de '+g.maxPush);
     displayed=fingerprint;
     return;
   }
   displayed=fingerprint;
-  if(rest){
-    const a=g.results.at(-1);
-    panel.innerHTML=`<div class="summary">Resposta em <b>${a.seconds}s</b> • ${a.spread?'Incidente agravado':'Sem agravamento'}</div><div id="nexttime"></div>`;
-    $('#source').innerHTML='<b>Central • TI</b> '+['O bloqueio parou. A equipe já está recuperando as cópias.','O celular silenciou. A equipe vai revisar as sessões.','O envio externo cessou. A TI vai apurar os dados expostos.','A segurança assumiu a portaria. Chegou um alerta no computador de João.','Os registros restantes estão protegidos. A mina volta a operar.'][g.index];
-  }else if(r.tipo==='mfa'){
-    panel.innerHTML=g.pending.length?`<div id="push"><span>${icon('phone')} <span id="pushCount">Login VPN • ${g.pending[0]} de 3</span> <small>Novo aparelho</small></span>${button('deny','Negar')}</div>`:'<div class="summary">'+(g.sent===3?'Pedidos negados':'Monitorando novas solicitações…')+'</div>';
+  if(r.tipo==='mfa'){
+    panel.innerHTML=g.pending.length?`<div id="push"><span>${icon('phone')} <span id="pushCount">Login VPN • ${g.pending[0]} de ${g.maxPush}</span> <small>Novo aparelho</small></span>${button('deny','Negar')}</div>`:'<div class="summary">'+(g.sent===g.maxPush?'Pedidos negados':'Monitorando novas solicitações…')+'</div>';
   }else if(r.tipo==='leak'){
     const destinations={rh:'RH • interno',externo:'Conta pessoal',publico:'Link público'};
     panel.innerHTML='<div class="shares">'+g.links.map(key=>`<button data-a="revoke" data-k="${key}" ${key!=='rh'&&!g.danger.has(key)?'disabled':''}>${destinations[key]}<b>${key!=='rh'&&!g.danger.has(key)?'Revogado':'Revogar'}</b></button>`).join('')+'</div>';
@@ -274,10 +278,11 @@ function liveText(){
   $('.integrity i').style.width=g.integrity+'%';$('.integrity').classList.toggle('low',g.integrity<38);
   write('#loss',Math.floor(g.count).toLocaleString('pt-BR'));
   write('#counter',Math.floor(g.count)===1?r.unidade:r.contador);
-  write('#sectors',g.phase==='rest'?'Estável':g.exposed.size+(g.exposed.size===1?' foco':' focos'));
-  if(lastEvent&&g.elapsed>=eventUntil){$('#mapmsg').hidden=true;lastEvent='';}
-  if(g.phase==='rest'){write('#nexttime',(g.index===4?'Resultado':'Próximo alerta')+' em '+Math.ceil(g.until-secs)+'s');return;}
-  if(g.called&&!g.ready)write('#role','Equipe a caminho • '+Math.ceil(g.arrival-secs)+'s');
+  write('#sectors',g.phase!=='live'?'Estável':g.exposed.size+(g.exposed.size===1?' foco':' focos'));
+  if(lastEvent&&performance.now()>=eventUntil){$('#mapmsg').hidden=true;lastEvent='';}
+  if(g.phase!=='live')return;
+  if(g.called&&!g.ready&&!reading)write('#role','Equipe a caminho • '+Math.ceil(g.arrival-secs)+'s');
+  if(reading)write('#caseStatus',Math.floor(g.count)+' '+(Math.floor(g.count)===1?r.unidade:r.contador));
   if(g.task&&!g.breach)write('#status','Risco em '+Math.ceil(r.tempo-secs)+'s');
   else write('#status',g.breach?'Crítico':'Ao vivo');
   if($('#filelog')){
@@ -336,7 +341,7 @@ function draw(){
 function loop(now){
   const dt=Math.max(0,Math.min(1,(now-prev)/1000));prev=now;
   if(!game||paused||['lost','end'].includes(game.phase))return;
-  game.tick(dt*(slow?.5:1));
+  game.tick(dt*(slow ? .5 : 1)*(reading ? .2 : 1));
   if(['lost','end'].includes(game.phase))return;
   liveText();draw();
   if(game.phase==='live'&&game.elapsed>=heartbeat){
@@ -346,7 +351,7 @@ function loop(now){
 }
 let resumeVideo=false;
 function pause(){
-  if(paused||!game||!['live','rest'].includes(game.phase))return;
+  if(paused||!game||!['live','review','rest'].includes(game.phase))return;
   paused=true;cancelAnimationFrame(frame);sendMap();
   const v=$('#feed video');resumeVideo=v&&!v.paused;v?.pause();voice?.pause();
   popup('Plantão em pausa',`<p>${game.round.frase}</p>
@@ -367,14 +372,16 @@ function finish(lost){
   tone(!lost);
   const report=game.results.map(a=>`<details><summary>${INCIDENTES[a.round].titulo} • ${a.seconds}s</summary>
    <p>${a.count} ${a.count===1?INCIDENTES[a.round].unidade:INCIDENTES[a.round].contador}. ${a.spread?'Houve agravamento do incidente.':'O ataque ficou restrito ao foco inicial.'}</p>
-   <p>${INCIDENTES[a.round].licao}</p></details>`).join('');
-  const best=Math.round(game.integrity*10+game.results.reduce((n,a)=>n+Math.max(0,100-a.seconds*2)+a.blocked*25,0));
+   <p>${INCIDENTES[a.round].licao}</p>
+   <p>${a.mistakes?'Correções durante a resposta • '+a.mistakes+'.':'Registro conferido sem correções.'}</p>
+   ${a.assignment?'<p><b>Reforço • '+SETORES[a.assignment][0]+'</b> '+ROTEIRO[a.round].destinos[a.assignment][2]+'</p>':''}</details>`).join('');
+  const best=Math.round(game.integrity*10+game.results.reduce((n,a)=>n+Math.max(0,100-15*a.mistakes-12*a.spread)+a.blocked*25,0));
   let record=best;
-  if(!lost&&!slow)try{record=Math.max(best,Number(localStorage.getItem('mvv.plantao.recorde'))||0);localStorage.setItem('mvv.plantao.recorde',String(record));}catch{}
+  if(!lost&&!slow)try{record=Math.max(best,Number(localStorage.getItem('mvv.plantao.318.recorde'))||0);localStorage.setItem('mvv.plantao.318.recorde',String(record));}catch{}
   dialog.innerHTML=`<div class="filetag"><span>MVV Cyber • ${clock(game.elapsed)}</span>Mina Serrote</div>
     <h2 id="dialogTitle">${lost?'Operação interrompida':'Mina sob controle'}</h2>
     <p>${lost?'A integridade chegou a zero. A equipe vai retomar este incidente com reforço. '+game.round.licao:'A equipe conteve os cinco incidentes. '+(slow?'Plantão em ritmo reduzido.':'Você fez '+best+' pontos. Recorde local de '+record+'.')}</p>
-    ${lost?'':report}
+    ${lost?'':'<p><b>06:00 • Passagem de turno</b><br>'+ (game.results[0].assignment==='blocoH'?'A equipe reduziu a pressão sobre a conta de Sérgio. ':'A barreira protegeu a usina. ')+(game.results[1].assignment==='lab'?'O laboratório recuperou os registros até 05:30, poupando 25 minutos de conferência.':'O apoio à recepção reduziu o ritmo do vazamento. A equipe conciliou o livro em papel a partir das 05:05.')+'</p>'+report}
     ${next(lost?'retry':'restart',lost?'Repetir a ocorrência':'Novo plantão')}${button('exit','Voltar ao início','text')}`;
   dialog.showModal();dialog.scrollTop=0;
 }
@@ -382,7 +389,8 @@ function exitGame(){
   cancelAnimationFrame(frame);voice?.pause();game=null;paused=false;dialog.close();home();audioIcon();
 }
 document.addEventListener('input',e=>{
-  if(e.target.id==='slow')slow=e.target.checked;
+  if(e.target.id==='slow'){slow=e.target.checked;if(game)setOrders();}
+  if(e.target.id==='backup')changeCopy(e.target.value);
   if(e.target.id==='bolt'&&Number(e.target.value)===100)game.closeGate();
 });
 document.addEventListener('pointerdown',e=>{
@@ -411,7 +419,8 @@ document.addEventListener('click',e=>{
       prev=performance.now();frame=requestAnimationFrame(loop);break;
     case 'audio':sound=!sound;audioIcon();b.innerHTML=icon(sound?'audio':'mute');b.setAttribute('aria-pressed',String(sound));
       if(!sound)voice?.pause();else tone();break;
-    case 'help':popup('Plantão em tempo real',`<p>Durante o ataque, use o rádio e aja na maquete. Proteja os destinos amarelos e isole os terminais vermelhos quando a TI chegar.</p><p>Negue pedidos de login, corte envios indevidos e trave a catraca. O ataque continua enquanto você age. A pausa permite jogar em ritmo reduzido.</p><p>Esta é uma simulação. Na empresa, informe o incidente pelos canais oficiais e deixe as intervenções técnicas com a equipe autorizada.</p>`);break;
+    default:playDecision(b.dataset.a,b);break;
+    case 'help':popup('Plantão em tempo real',`<p>Durante o ataque, use o rádio e aja na maquete. Proteja os destinos amarelos e isole os terminais vermelhos quando a TI chegar.</p><p>Negue pedidos de login, corte envios indevidos e trave a catraca. Abra Rádio e registros para ouvir a equipe e examinar documentos. O relógio roda a 20% enquanto você lê. Depois da contenção, leia sem limite e escolha na maquete para onde enviar a equipe móvel.</p><p>Esta é uma simulação. Na empresa, informe o incidente pelos canais oficiais e deixe as intervenções técnicas com a equipe autorizada.</p>`);break;
     case 'gallery':popup('Cenas da mina','<div id="film"></div><div class="filmList">'+films.map(([title],k)=>`<button data-a="film" data-i="${k}">${num(k+1)} · ${title}</button>`).join('')+'</div>');film(0);break;
     case 'film':film(Number(b.dataset.i));break;
     case 'close':case 'resume':dialog.close();break;
@@ -421,7 +430,7 @@ dialog.onclose=()=>{dialog.replaceChildren();resume();};
 dialog.oncancel=e=>{if(game&&['end','lost'].includes(game.phase))e.preventDefault();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!dialog.open&&game){e.preventDefault();pause();}
+  if(e.key==='Escape'&&!dialog.open&&game){e.preventDefault();if(reading)setReading(false);else pause();}
 });
 $('[data-a="help"]').innerHTML=icon('help');
 audioIcon();home();
