@@ -4302,18 +4302,22 @@ function tickSpread(dt) {
   // A maquete continua renderizando enquanto as ocorrências evoluem no painel.
   const aoVivo = location.search === '?plantao' && parent !== window;
   let liveState=null, liveAngle=0, lastView='', livePause=false;
+  let previousFrame=0, slowFrames=0, cacheView=false, redraw=true;
+  // Em GPUs lentas, mantém a vista 3D e anima a propagação na camada do mapa.
+  // Volta a renderizar quando o operador gira a maquete ou muda a orientação.
   const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(aoVivo){
     document.documentElement.style.background='transparent';
     document.body.style.background='transparent';
     $('#splash').style.display='none';
-    renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
     renderer.shadowMap.enabled=false;
     window.addEventListener('message',e=>{
       if(e.source!==parent||e.origin!==location.origin||e.data?.channel!=='cerco')return;
       livePause=e.data.paused;
       if(!WORLD || !e.data.spots)return;
-      const old=liveState; liveState=e.data;
+      const old=liveState;liveState=e.data;
+      if(old?.angle!==liveState.angle)redraw=true;
       $('#splash').hidden=true;
       ntTarget=liveState.dark ? .72 : .13;
       for(const [k,[,x,z]] of Object.entries(liveState.spots)){
@@ -4328,10 +4332,10 @@ function tickSpread(dt) {
     if(!liveState)return;
     const s=liveState,F=WORLD.fx;
     const aim=Math.max(-.26,Math.min(.26,s.angle));
-    liveAngle=reduced?aim:liveAngle+(aim-liveAngle)*(1-Math.exp(-dt*4));
-    const wobble=reduced?0:Math.sin(t*.28)*.022;
+    liveAngle=(cacheView||reduced)?aim:liveAngle+(aim-liveAngle)*(1-Math.exp(-dt*4));
+    const wobble=(cacheView||reduced)?0:Math.sin(t*.28)*.022;
     const rot=liveAngle+wobble;
-    const size=Math.max(.08,Math.min(camera.aspect*1.04,1.1)*(.97-Math.abs(rot)*.22));
+    const size=Math.max(.08,Math.min(camera.aspect*.95,1.08)*(.97-Math.abs(rot)*.22));
     camera.position.set(0,6.8,5.9);camera.lookAt(0,.2,0);
     camera.fov=49;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     worldGroup.position.set(0,-.12,-.22);worldGroup.rotation.y=rot;worldGroup.scale.setScalar(size);
@@ -4341,13 +4345,13 @@ function tickSpread(dt) {
     for(const [k,[,x,z]] of Object.entries(s.spots)){
       const point=worldGroup.localToWorld(new THREE.Vector3(x,.62,z)).project(camera);
       points[k]=[Math.round((point.x+1)*500)/10,Math.round((1-point.y)*500)/10];
-      const hot=s.hot.includes(k),safe=s.safe.includes(k);
+      const hot=!cacheView&&s.hot.includes(k),safe=!cacheView&&s.safe.includes(k);
       for(const m of WORLD.tints[k]){
         m.emissive.setHex(hot?0xff2313:safe?0x1aefaf:m.userData.e0||0);
         m.emissiveIntensity=hot ? .26+.54*pulse:safe ? .18:m.userData.ei0||0;
       }
     }
-    const key=s.hot[0];
+    const key=cacheView?null:s.hot[0];
     F.lock.visible=!!key&&s.kind==='ransomware';F.cloud.visible=F.beam.visible=!!key&&s.kind==='leak';
     F.warn.visible=!!key;alarmLight.intensity=0;
     if(key){
@@ -4361,7 +4365,20 @@ function tickSpread(dt) {
     if(view!==lastView){parent.postMessage({channel:'maquete-pontos',points},'*');lastView=view;}
   }
   function renderFrame(timestamp, xrFrame) {
-    if(aoVivo&&(!liveState||livePause))return;
+    if(aoVivo){
+      if(!liveState||livePause){previousFrame=0;return;}
+      if(cacheView&&!redraw)return;
+      const interval=timestamp-previousFrame;
+      if(previousFrame&&interval>125)slowFrames++;
+      else slowFrames=Math.max(0,slowFrames-1);
+      if(slowFrames>=2&&!cacheView){
+        cacheView=true;
+        pts.visible=false;
+        renderer.setPixelRatio(Math.min(1,devicePixelRatio));
+      }
+      previousFrame=timestamp;
+      redraw=false;
+    }
     const dt = Math.min(0.05, clock.getDelta()); T += dt;
     if (!XR.active && (!splashScreen.hidden || !caseDialog.hidden)) {
       tickSpread(dt);
@@ -4463,6 +4480,7 @@ function tickSpread(dt) {
   }
   window.addEventListener('resize', () => {
     if (renderer.xr.isPresenting) return;
+    redraw=true;
     camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
     const asp = camera.aspect; if (!fitModel.asp || Math.abs(asp / fitModel.asp - 1) > .18) { fitModel.asp = asp; if (!$('#splash') || $('#splash').hidden) fitModel(); }

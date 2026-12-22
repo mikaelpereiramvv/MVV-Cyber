@@ -114,7 +114,8 @@ class Plantao {
   check(){
     if(this.phase!=='live'||!this.ready||this.task)return;
     if(['mfa','leak','intrusao'].includes(this.round.tipo)) {
-      this.exposed.delete(this.round.setor);this.closed.add(this.round.setor);
+      const removed=this.exposed.delete(this.round.setor);this.closed.add(this.round.setor);
+      if(removed&&this.exposed.size)this.notify('secured');
       this.routes=this.routes.filter(r=>r.src!==this.round.setor);
     }
     if(this.exposed.size)return;

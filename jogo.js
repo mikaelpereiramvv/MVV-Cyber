@@ -214,6 +214,7 @@ function onEvent(type,k){
   else if(type==='breach'||type==='spread')log(g.physical?'Acesso indevido • Segurança a caminho':'Ataque avançou • '+name);
   else if(type==='radio'){tone();log(g.physical?'Segurança acionada':'TI acionada • Canal aberto',2);}
   else if(type==='arrived'){tone();log(g.physical?'Segurança em posição':'Equipe de resposta conectada',2);}
+  else if(type==='secured')log('Resta um foco na rede. Isole os terminais vermelhos.');
   else if(type==='shield'||type==='isolate'){tone();log(name+(type==='shield'?' • Barreira ativa':' • Terminal isolado'),2);}
   else if(type==='internal'){tone(false);log('Canal autorizado do RH • Mantenha ativo');}
   else if(type==='clean'){log('Setor sem ameaça • Continue monitorando');}
@@ -248,13 +249,18 @@ function updatePanel(){
   const panel=$('#activity');
   const fingerprint=[g.index,g.phase,g.pending.join(),g.sent,[...g.danger].join(),g.gate].join('|');
   if(displayed===fingerprint)return;
+  if(!rest && r.tipo==='mfa' && g.pending.length && $('#push')){
+    write('#pushCount','Login VPN • '+g.pending[0]+' de 3');
+    displayed=fingerprint;
+    return;
+  }
   displayed=fingerprint;
   if(rest){
     const a=g.results.at(-1);
     panel.innerHTML=`<div class="summary">Resposta em <b>${a.seconds}s</b> • ${a.spread?'Incidente agravado':'Sem agravamento'}</div><div id="nexttime"></div>`;
     $('#source').innerHTML='<b>Central • TI</b> '+['O bloqueio parou. A equipe já está recuperando as cópias.','O celular silenciou. A equipe vai revisar as sessões.','O envio externo cessou. A TI vai apurar os dados expostos.','A segurança assumiu a portaria. Chegou um alerta no computador de João.','Os registros restantes estão protegidos. A mina volta a operar.'][g.index];
   }else if(r.tipo==='mfa'){
-    panel.innerHTML=g.pending.length?`<div id="push"><span>${icon('phone')} Login VPN • ${g.pending[0]} de 3 <small>Novo aparelho</small></span>${button('deny','Negar')}</div>`:'<div class="summary">'+(g.sent===3?'Pedidos negados':'Monitorando novas solicitações…')+'</div>';
+    panel.innerHTML=g.pending.length?`<div id="push"><span>${icon('phone')} <span id="pushCount">Login VPN • ${g.pending[0]} de 3</span> <small>Novo aparelho</small></span>${button('deny','Negar')}</div>`:'<div class="summary">'+(g.sent===3?'Pedidos negados':'Monitorando novas solicitações…')+'</div>';
   }else if(r.tipo==='leak'){
     const destinations={rh:'RH • interno',externo:'Conta pessoal',publico:'Link público'};
     panel.innerHTML='<div class="shares">'+g.links.map(key=>`<button data-a="revoke" data-k="${key}" ${key!=='rh'&&!g.danger.has(key)?'disabled':''}>${destinations[key]}<b>${key!=='rh'&&!g.danger.has(key)?'Revogado':'Revogar'}</b></button>`).join('')+'</div>';
@@ -319,7 +325,10 @@ function draw(){
     pen.shadowColor='#ff2616';pen.shadowBlur=13;dot(...at(p),7,'#ff3021');dot(...at(p),3.5,'#fff6d8');pen.shadowBlur=0;
   }
   for(const k of game.exposed){
-    const [x,y]=points[k],a=reduced?.45:time%1;
+    const [x,y]=points[k],a=reduced ? .45 : time%1;
+    const halo=pen.createRadialGradient(x,y,9,x,y,68);
+    halo.addColorStop(0,'rgba(245,45,15,'+(.54-.22*a)+')');halo.addColorStop(1,'rgba(220,20,5,0)');
+    dot(x,y,68,halo);
     pen.lineWidth=2;pen.strokeStyle='rgba(255,85,65,'+(1-a)+')';pen.beginPath();pen.arc(x,y,22+a*27,0,Math.PI*2);pen.stroke();
   }
 }
