@@ -9,15 +9,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - run: node tests/campanha.cjs
-      - run: docker compose up -d --build
+      - run: docker compose up -d --build --wait --wait-timeout 45
       - run: |
-          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ -o /dev/null
+          curl --retry 5 --retry-all-errors -fsS http://127.0.0.1:8080/ -o /dev/null
           curl -fsS -r 0-99 -D - http://127.0.0.1:8080/assets/media/0096395bb45fe708.mp4 -o /dev/null | grep '206 Partial Content'
       - run: npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.56.1
       - run: node tests/browser.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: telas-de-teste
+          path: capturas/*.jpg
+          retention-days: 2
+      - if: failure()
+        run: docker compose logs --tail 25
       - if: always()
         run: docker compose down

@@ -7,12 +7,13 @@ const base=process.env.BASE_URL || 'http://127.0.0.1:8080/';
   for(const width of [390,1366]){
    const p=await browser.newPage({viewport:{width,height:width===390?844:768},reducedMotion:'reduce'});
    const errors=[];
+   const shot=name=>p.screenshot({path:'capturas/'+name+'-'+width+'.jpg',quality:87,fullPage:true});
    p.on('pageerror',e=>errors.push(String(e)));
    p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
    const click=(a,i)=>p.locator('[data-a="'+a+'"]'+(i===undefined?'':'[data-i="'+i+'"]')).first().click({timeout:8000});
    const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'largura excedida');
    await p.goto(base);await p.evaluate(()=>document.fonts.ready);await fit();
-   await click('gallery');
+   await shot('capa');await click('gallery');
    for(let i=0;i<5;i++){
     await click('film',i);
     await p.locator('video').evaluate(v=>v.play());
@@ -23,6 +24,7 @@ const base=process.env.BASE_URL || 'http://127.0.0.1:8080/';
    const clues=[[1,2],[0,2],[1,2],[0,1],[1,2],[0,2]];
    for(let j=0;j<6;j++){
     await fit();
+    if(j===0)await shot('pistas');
     for(const k of clues[j])await click('clue',k);
     const hint=await p.locator('#hint').innerText();
     await click('decide');await click('choose',width===390?1:0);
@@ -43,7 +45,7 @@ const base=process.env.BASE_URL || 'http://127.0.0.1:8080/';
     await p.locator('#btnBrief').click();await p.locator('#btnStatus').click();
     assert.equal(await p.locator('[data-case]').count(),9);
     await p.locator('[data-case=marcia]').click();
-    await p.locator('.film-control').click();
+    await shot('maquete');await p.locator('.film-control').click();
     await p.waitForFunction(()=>document.querySelector('#sheet video')?.currentTime>.1);
     console.log('Maquete 3D e vídeo de acesso OK');
    }
