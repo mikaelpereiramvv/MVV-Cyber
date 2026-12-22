@@ -1,0 +1,5 @@
+services:
+  jogo:
+    build: .
+    ports:
+      - "${MVV_IP:-127.0.0.1}:${MVV_PORTA:-8080}:8080"

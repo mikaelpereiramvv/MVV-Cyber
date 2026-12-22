@@ -1,0 +1,23 @@
+name: Testar campanha e vídeos
+on:
+  push:
+    branches: [jogo/carga-047]
+permissions:
+  contents: read
+jobs:
+  jogo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node tests/campanha.cjs
+      - run: docker compose up -d --build
+      - run: |
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ -o /dev/null
+          curl -fsS -r 0-99 -D - http://127.0.0.1:8080/assets/media/0096395bb45fe708.mp4 -o /dev/null | grep '206 Partial Content'
+      - run: npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.56.1
+      - run: node tests/browser.cjs
+      - if: always()
+        run: docker compose down
