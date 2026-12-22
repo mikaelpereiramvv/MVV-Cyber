@@ -119,7 +119,13 @@ function resultPanel(){
   $('#feed video')?.pause();
   $('#feed').innerHTML='<img src="assets/operacao/'+['cena-0','cena-2','local-1','cena-3','local-2'][g.index]+'.webp" alt=""><span>'+s.hora+' • OS 318</span>';
   write('#title',s.titulo);write('#status',rest?'Concluído':'Contido');
-  $('#source').innerHTML='<b>'+(rest?'Central • TI':'Rádio • Nova mensagem')+'</b> '+(rest?s.acerto:s.abertura);
+  const carlos={
+    ransomware:'A rede já está contida. Agora me diz, como a gente volta a operar?',
+    leak:'O vazamento foi contido. E agora, qual o próximo passo?',
+    wiper:'O terminal da portaria está isolado. Como a gente consegue restaurar ele com segurança?'
+  }[g.round.tipo];
+  $('#source').innerHTML=rest?'<b>Central • TI</b> '+s.acerto:
+    carlos?'<b>Carlos • Sistemas e Backup</b> “'+carlos+'”':'<b>Rádio • Nova mensagem</b> '+s.abertura;
   $('#activity').innerHTML=rest?
     '<p class="bridge">'+s.ponte+'</p>'+
     Object.entries(s.destinos).map(([key,[title,impact]])=>`<button class="routeOption" data-a="site" data-k="${key}" aria-pressed="${g.assignment===key}"><b>${SETORES[key][0]} • ${title}</b><span>${impact}</span></button>`).join('')

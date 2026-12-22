@@ -78,15 +78,57 @@ let lastEvent='',eventUntil=0,displayed='',shakeTimer,dragStart,watch=0;
 const clock=t=>num(Math.floor(t/60))+':'+num(Math.floor(t%60));
 const write=(sel,str)=>{const el=$(sel);if(el&&el.textContent!==String(str))el.textContent=str;};
 function home(){
+  $('#briefAudio')?.pause();
   document.body.className='home';
   main.innerHTML=`<div class="cover">
     <div class="overline"><i></i>Operação<i></i></div>
     <h1>Escudo<br><em>Verde</em></h1>
-    <p>Faltam 48 minutos para a troca de turno. Um comprovante da ordem 318 acaba de bloquear os primeiros arquivos da Mina Serrote.</p>
-    ${next('start','Assumir o plantão')}
+    <p>A troca de turno é às seis. Na sala de TI, Sérgio interrompe a rotina e chama todos os setores pelo rádio.</p>
+    ${next('start','Atender o rádio')}
     <div class="links"><a href="./turno.html">${icon('cube')}Modo clássico</a>
     ${button('gallery',icon('film')+'Vídeos')}</div>
   </div><footer><span>${icon('pin')}Mina Serrote <b>/</b> AL</span><span>05 ataques <b>/</b> Tempo real</span></footer>`;
+}
+function briefing(){
+  cancelAnimationFrame(frame);game=null;paused=false;
+  voice?.pause();voice=null;
+  document.body.className='briefing';
+  main.innerHTML=`<section class="transmission" aria-labelledby="sender">
+    <div class="studio">
+      <img src="assets/media/acb79230425d1806.webp" alt="Sérgio chama a equipe pelo rádio na sala de TI">
+      <span>${icon('pin')} Bloco H • Sala de TI</span>
+    </div>
+    <div class="signal">
+      <div class="kicker">${icon('radio')} Canal do turno • 05:10</div>
+      <h1 id="sender">Sérgio</h1>
+      <p class="position">Supervisor de TI</p>
+      <blockquote>“Olá, pessoal! Hoje a <strong>Mina Serrote</strong> está na mira de uma campanha de golpes. Cada pino da maquete é um colega nosso sendo atacado. Inspecione as telas e aja pelos botões. Se algo der errado, acione o Wagner, o Carlos e o Thiago, da resposta a incidentes.”</blockquote>
+      <audio id="briefAudio" preload="metadata" src="assets/media/b5007230054a0fc8.mp3"></audio>
+      <div class="player">${button('listen',icon('play')+'Ouvir Sérgio')}<div aria-hidden="true"><i></i></div><time>00:00</time></div>
+      ${next('begin','Assumir o plantão')}
+    </div>
+  </section>`;
+  window.scrollTo(0,0);main.focus({preventScroll:true});
+  const a=$('#briefAudio'),b=$('[data-a=listen]');
+  const sync=()=>{
+    b.innerHTML=a.ended?icon('reset')+'Ouvir de novo':a.paused?icon('play')+'Ouvir Sérgio':icon('pause')+'Pausar áudio';
+    $('.player i').style.width=(a.duration?100*a.currentTime/a.duration:0)+'%';
+    write('.player time',clock(a.currentTime));
+  };
+  const update=()=>{if(a.isConnected&&!a.error)sync();};
+  for(const event of ['play','pause','ended','timeupdate'])a.addEventListener(event,update);
+  a.onerror=()=>{
+    if(a.isConnected)$('.player').textContent='Áudio indisponível. Leia a mensagem acima.';
+  };
+  if(sound)a.play().catch(update);
+}
+function listen(){
+  const a=$('#briefAudio');
+  if(!a||a.error)return;
+  if(!a.paused){a.pause();return;}
+  if(!sound){sound=true;audioIcon();}
+  if(a.ended)a.currentTime=0;
+  a.play().catch(()=>{});
 }
 function pulse(freq,length=.12,vol=.05,end=freq){
   if(!sound||paused)return;
@@ -100,9 +142,9 @@ function pulse(freq,length=.12,vol=.05,end=freq){
     o.start();o.stop(t+length+.01);
   }catch{}
 }
-function radioClip(){
+function respostaCarlos(){
   voice?.pause();voice=null;
-  if(!game.round.voz||!sound||paused)return;
+  if(game.phase!=='review'||!game.round.voz||!sound||paused)return;
   voice=new Audio('assets/media/'+game.round.voz+'.mp3');
   voice.volume=.74;voice.play().catch(()=>{});
 }
@@ -128,6 +170,7 @@ function position(){
   }
 }
 function start(){
+  $('#briefAudio')?.pause();window.scrollTo(0,0);
   document.body.className='control';
   main.innerHTML=`<section class="monitor">
     <div class="hud">
@@ -204,7 +247,7 @@ function onEvent(type,k){
     $('#casebook').hidden=true;$('.dispatch').hidden=false;$('.dispatch').scrollTop=0;
     $('.monitor').classList.remove('clear');
     write('#wave',g.story.hora+' • OS 318 / '+num(g.index+1));write('#status','Ao vivo');
-    write('#title',r.titulo);write('#counter',r.contador);cinematic();radioClip();
+    write('#title',r.titulo);write('#counter',r.contador);voice?.pause();voice=null;cinematic();
     log(r.tipo==='wiper'?'Dois focos simultâneos':r.titulo+' • '+SETORES[r.setor][0],3.2);
   }else if(type==='review'||type==='clear'){
     voice?.pause();tone();
@@ -212,6 +255,7 @@ function onEvent(type,k){
     if(type==='clear'||!reading)setReading(false);
     if(reading)refreshContact();
     resultPanel();
+    if(type==='review')respostaCarlos();
     log(type==='clear'?'Registro concluído':'Focos contidos • Consulte o rádio',2.4);
   }else if(type==='dispatch'){
     tone();log('Destino • '+name,2);
@@ -364,7 +408,7 @@ function resume(){
   if(!paused)return;
   paused=false;sendMap();
   if(resumeVideo)$('#feed video')?.play().catch(()=>{});
-  if(voice&&sound&&game.phase==='live'&&!voice.ended)voice.play().catch(()=>{});
+  if(voice&&sound&&game.phase==='review'&&!voice.ended)voice.play().catch(()=>{});
   prev=performance.now();frame=requestAnimationFrame(loop);
 }
 function finish(lost){
@@ -405,7 +449,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   switch(b.dataset.a){
     case 'home':home();break;
-    case 'start':tone();start();break;
+    case 'start':briefing();break;
+    case 'listen':listen();break;
+    case 'begin':start();break;
     case 'site':game.act(b.dataset.k);break;
     case 'call':game.call();break;
     case 'deny':game.deny();break;
@@ -415,10 +461,13 @@ document.addEventListener('click',e=>{
     case 'pause':pause();break;
     case 'exit':exitGame();break;
     case 'retry':case 'restart':
-      dialog.close();if(b.dataset.a==='retry')game.begin(true);else newRound();
+      dialog.close();if(b.dataset.a==='restart'){briefing();break;}
+      game.begin(true);
       prev=performance.now();frame=requestAnimationFrame(loop);break;
     case 'audio':sound=!sound;audioIcon();b.innerHTML=icon(sound?'audio':'mute');b.setAttribute('aria-pressed',String(sound));
-      if(!sound)voice?.pause();else tone();break;
+      if(!sound){voice?.pause();$('#briefAudio')?.pause();}
+      else if($('#briefAudio'))listen();
+      else tone();break;
     default:playDecision(b.dataset.a,b);break;
     case 'help':popup('Plantão em tempo real',`<p>Durante o ataque, use o rádio e aja na maquete. Proteja os destinos amarelos e isole os terminais vermelhos quando a TI chegar.</p><p>Negue pedidos de login, corte envios indevidos e trave a catraca. Abra Rádio e registros para ouvir a equipe e examinar documentos. O relógio roda a 20% enquanto você lê. Depois da contenção, leia sem limite e escolha na maquete para onde enviar a equipe móvel.</p><p>Esta é uma simulação. Na empresa, informe o incidente pelos canais oficiais e deixe as intervenções técnicas com a equipe autorizada.</p>`);break;
     case 'gallery':popup('Cenas da mina','<div id="film"></div><div class="filmList">'+films.map(([title],k)=>`<button data-a="film" data-i="${k}">${num(k+1)} · ${title}</button>`).join('')+'</div>');film(0);break;
@@ -428,7 +477,7 @@ document.addEventListener('click',e=>{
 });
 dialog.onclose=()=>{dialog.replaceChildren();resume();};
 dialog.oncancel=e=>{if(game&&['end','lost'].includes(game.phase))e.preventDefault();};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){$('#briefAudio')?.pause();pause();}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!dialog.open&&game){e.preventDefault();if(reading)setReading(false);else pause();}
 });

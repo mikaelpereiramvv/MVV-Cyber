@@ -226,3 +226,35 @@
  #call{max-width:210px}
  .commands{gap:8px}
 }
+
+/* Transmissão de abertura, antes de iniciar o relógio da maquete */
+.briefing main{min-height:calc(100svh - clamp(80px,11vh,120px));display:grid;place-items:center;padding:12px var(--edge) 6vh}
+.transmission{width:min(1080px,100%);display:grid;grid-template-columns:1.05fr 1fr;border:1px solid #dbbf854d;border-radius:12px;overflow:hidden;background:#0a201c;box-shadow:0 24px 76px #0007}
+.studio{position:relative;isolation:isolate;display:flex;align-items:end;padding:28px;background:linear-gradient(0deg,#02120fe8,transparent 33%)}
+.studio img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:29% 35%}
+.studio:before{content:'';position:absolute;inset:0;z-index:-1;background:inherit}
+.studio span,.signal .kicker{display:flex;align-items:center;gap:10px;font:600 13px/1.4 var(--mono);letter-spacing:1px;text-transform:uppercase}
+.studio svg{color:var(--gold)}
+.signal{padding:clamp(26px,3.5vw,54px)}
+.signal h1{font-size:clamp(48px,4.6vw,68px);margin:20px 0 4px}
+.signal .position{font:500 19px var(--sans);color:#abd0bd}
+.signal blockquote{margin:22px 0 14px;font-size:clamp(18px,1.5vw,21px);line-height:1.43}
+.signal strong{color:var(--gold)}
+.player,.player button{display:flex;align-items:center;gap:12px;color:#8cf3c7;font:600 16px var(--sans);min-height:44px}
+.player button{min-width:118px;justify-content:start;gap:8px}
+.player div{flex:1;background:#38544c;height:4px;border-radius:5px;overflow:hidden}
+.player i{display:block;background:currentColor;height:100%;width:0}
+.player time{font:500 13px var(--mono)}
+.signal .cta{margin-top:20px;width:100%;justify-content:space-between;gap:12px}
+@media(max-width:850px){
+ .briefing main{padding:6px 5vw 22px;min-height:auto}
+ .transmission{grid-template-columns:1fr;max-width:540px}
+ .studio{height:clamp(155px,26svh,300px);padding:16px}
+ .studio img{object-position:30% 37%}
+ .studio span,.signal .kicker{font-size:11px}
+ .signal{padding:20px}
+ .signal h1{font-size:40px;margin:10px 0 0}
+ .signal .position{font-size:16px}
+ .signal blockquote{font-size:17px;line-height:1.36;margin:14px 0 5px}
+ .signal .cta{margin-top:12px;min-height:50px;padding:12px 16px}
+}

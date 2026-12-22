@@ -1,6 +1,6 @@
 # MVV Cyber • Operação Escudo Verde
 
-Escolha **Assumir o plantão** para investigar a ordem de serviço 318. Faltam 48 minutos fictícios para a troca de turno na Mina Serrote. O primeiro alerta parte do Bloco H. O mapa acompanha o ataque em tempo real enquanto os vídeos, as chamadas e os registros mostram o impacto nas equipes. As conexões, os setores e os contadores são simulados.
+Escolha **Atender o rádio** para ouvir o alerta original de Sérgio, supervisor de TI. A mensagem também aparece em texto. O relógio só começa quando você escolhe **Assumir o plantão** para investigar a ordem de serviço 318. As mensagens de Carlos sobre a recuperação entram após a contenção, se o registro estiver pendente. Faltam 48 minutos fictícios para a troca de turno na Mina Serrote. O primeiro alerta parte do Bloco H. O mapa acompanha o ataque em tempo real enquanto os vídeos, as chamadas e os registros mostram o impacto nas equipes. As conexões, os setores e os contadores são simulados.
 
 ## Para jogar
 
