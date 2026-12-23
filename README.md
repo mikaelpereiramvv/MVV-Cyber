@@ -1,8 +1,26 @@
 # MVV Cyber • Operação Escudo Verde
 
-Escolha **Atender o rádio** para ouvir o alerta original de Sérgio, supervisor de TI. A mensagem também aparece em texto. O relógio só começa quando você escolhe **Assumir o plantão** para investigar a ordem de serviço 318. As mensagens de Carlos sobre a recuperação entram após a contenção, se o registro estiver pendente. Faltam 48 minutos fictícios para a troca de turno na Mina Serrote. O primeiro alerta parte do Bloco H. O mapa acompanha o ataque em tempo real enquanto os vídeos, as chamadas e os registros mostram o impacto nas equipes. As conexões, os setores e os contadores são simulados.
+## Campanha em primeira pessoa
 
-## Para jogar
+Abra **index.html** e escolha **Atender o rádio**. Sérgio apresenta a campanha de golpes em áudio e texto. Ao escolher **Abrir meu e-mail**, você assume o lugar de Júlia antes de qualquer arquivo ser aberto.
+
+| Horário | Colega | Sua tarefa |
+| --- | --- | --- |
+| 05:12 | Júlia | Resolver duas mensagens sobre a visita e confirmar a agenda. |
+| 05:21 | Sérgio | Entrar no computador de trabalho e atender os pedidos do autenticador. |
+| 05:32 | Sabrina | Conferir destinatários e permissões para compartilhar a escala. |
+| 05:41 | Lucas | Conferir as visitas no diretório, no livro e na catraca. |
+| 05:48 | João | Lidar com uma mídia encontrada na guarita e fechar o livro de entradas. |
+
+A análise acontece sem limite de tempo. Durante a leitura, o rádio pode trazer uma nova mensagem. Quando uma decisão provoca um incidente, a tela muda e um contador mostra o impacto até a intervenção do jogador ou o limite simulado. A pausa interrompe a contagem. A resposta de Carlos só aparece após a contenção nos casos com gravação disponível.
+
+As escolhas alteram as cenas seguintes. Um acesso indevido à conta de Sérgio acrescenta um destinatário ao rascunho de Sabrina. Um visitante que entrou sem autorização deixa um registro adicional para João. O balanço das seis mostra as ações, as consultas e os erros, mesmo depois da recuperação. Recarregar a página reinicia a partida.
+
+A campanha usa contas e dados fictícios. Ela não pede credenciais, executa anexos, envia e-mails ou controla aparelhos reais.
+
+## Plantão tático
+
+Para jogar a campanha anterior, escolha **Plantão tático** na capa e depois **Atender o rádio** e **Assumir o plantão**.
 
 - Acione a TI pelo rádio. Os círculos vermelhos indicam os terminais comprometidos. O ataque avança pelas linhas até os alvos amarelos. Toque nos destinos para protegê-los durante o deslocamento da equipe. Com a TI conectada, toque nos focos vermelhos para coordenar o isolamento com a equipe autorizada.
 - Depois de acionar a equipe, abra **Rádio e registros**. A maquete continua visível e o tempo da simulação avança a 20% da velocidade normal durante a leitura. Feche o painel para voltar aos dispositivos. Depois de conter os focos, você tem tempo livre para concluir os registros.
@@ -19,7 +37,7 @@ O modo clássico mantém os nove casos com realidade aumentada opcional. A inves
 
 1. Use a branch `jogo/ataques-ao-vivo` com os arquivos na raiz. Em outro repositório, extraia o ZIP e suba o conteúdo completo, incluindo a pasta de recursos.
 2. Abra **Settings → Pages → Build and deployment**. Selecione **Deploy from a branch**, a branch do jogo e **/ (root)**. Salve.
-3. Acesse o endereço indicado pelo GitHub ao terminar a publicação. Confira a galeria e assuma o plantão.
+3. Acesse o endereço indicado pelo GitHub ao terminar a publicação. Confira a galeria e abra o e-mail de Júlia.
 
 O projeto usa caminhos relativos. A página inicial e os recursos devem ficar juntos. Revise a visibilidade do site antes de publicar. O Pages pode expor o conteúdo mesmo a partir de um repositório privado e sua disponibilidade depende do plano. A publicação interna também pode ser feita pelo Docker. [Documentação do GitHub Pages](https://docs.github.com/pt/pages/getting-started-with-github-pages/creating-a-github-pages-site).
 
@@ -39,7 +57,7 @@ Um servidor estático também funciona. Para uma prévia local sem Docker, execu
 ## Verificação da entrega
 
 - Execute `node tests/plantao.cjs` e `node tests/campanha.cjs` para validar os percursos da campanha sem instalar dependências.
-- Em uma máquina com Chrome, instale o Playwright com `npm install --no-save playwright@1.56.1`. Com o servidor rodando, execute `node tests/tempo-real.cjs` e `node tests/browser.cjs`. O teste usa 390 e 1366 pixels, reprodução de vídeo, persistência e WebGL. Para mudar o endereço, defina `BASE_URL` com a barra final.
+- Em uma máquina com Chrome, instale o Playwright com `npm install --no-save playwright@1.56.1`. Com o servidor rodando, execute `node tests/colega.cjs`, `node tests/tempo-real.cjs` e `node tests/browser.cjs`. A campanha em primeira pessoa tem testes de prevenção e recuperação nas larguras de 320, 390, 960 e 1366 pixels. Os demais testes cobrem vídeos, persistência e WebGL. Para mudar o endereço, defina `BASE_URL` com a barra final.
 - Verifique os cinco vídeos na rede e no aparelho de destino. A galeria e a maquete usam os mesmos MP4 em H.264 Main, 4:2:0, com metadados no início. O navegador pode exigir um toque para reproduzir, especialmente com movimento reduzido. Em falha de decodificação há uma imagem de reserva. Na maquete, use **Fichas → Portaria · Cancela** para conferir a cena de acesso.
 - Para o servidor, consulte [IMPLANTACAO.md](IMPLANTACAO.md). A câmera da maquete depende de HTTPS ou localhost e do suporte do dispositivo. A simulação não envia dados à TI.
 

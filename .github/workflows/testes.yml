@@ -18,6 +18,7 @@ jobs:
           curl --retry 5 --retry-all-errors -fsS http://127.0.0.1:8080/ -o /dev/null
           curl -fsS -r 0-99 -D - http://127.0.0.1:8080/assets/media/0096395bb45fe708.mp4 -o /dev/null | grep '206 Partial Content'
       - run: npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.56.1
+      - run: node tests/colega.cjs
       - run: node tests/tempo-real.cjs
       - run: node tests/browser.cjs
       - if: always()

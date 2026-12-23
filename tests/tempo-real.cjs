@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const base=process.env.BASE_URL || 'http://127.0.0.1:8080/';
 (async()=>{
- const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+ const browser=await chromium.launch({executablePath:process.env.CHROME,channel:process.env.CHROME?undefined:'chrome',args:['--enable-unsafe-swiftshader']});
  try {
   for(const [width,height] of [[390,844],[1366,768]]){
    const mobile=width<500;
@@ -21,7 +21,7 @@ const base=process.env.BASE_URL || 'http://127.0.0.1:8080/';
    const move=async k=>{await click(mobile?'#node-'+k:'.routeOption[data-k='+k+']');await next();};
    const connected=()=>p.waitForFunction(()=>document.querySelector('#role').textContent.includes('Equipe de resposta'),null,{timeout:28000});
    try{
-    await p.goto(base);await p.evaluate(()=>document.fonts.ready);await fit();await shot('inicio');
+    await p.goto(base+'?tatico');await p.evaluate(()=>document.fonts.ready);await fit();await shot('inicio');
     await click('[data-a=start]');
     await p.waitForFunction(()=>document.querySelector('#briefAudio')?.currentTime>.1);
     assert.equal(await p.locator('#sender').innerText(),'Sérgio');

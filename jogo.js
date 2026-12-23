@@ -77,17 +77,18 @@ let coords={}, ready3D=false, reduced=matchMedia('(prefers-reduced-motion: reduc
 let lastEvent='',eventUntil=0,displayed='',shakeTimer,dragStart,watch=0;
 const clock=t=>num(Math.floor(t/60))+':'+num(Math.floor(t%60));
 const write=(sel,str)=>{const el=$(sel);if(el&&el.textContent!==String(str))el.textContent=str;};
+const tactical=new URLSearchParams(location.search).has('tatico');
 function home(){
   $('#briefAudio')?.pause();
   document.body.className='home';
   main.innerHTML=`<div class="cover">
     <div class="overline"><i></i>Operação<i></i></div>
     <h1>Escudo<br><em>Verde</em></h1>
-    <p>A troca de turno é às seis. Na sala de TI, Sérgio interrompe a rotina e chama todos os setores pelo rádio.</p>
+    <p>${tactical?'Coordene a equipe de resposta na maquete da Mina Serrote.':'São 05:10 na Mina Serrote. Você está fechando a agenda da manhã quando Sérgio chama pelo rádio.'}</p>
     ${next('start','Atender o rádio')}
-    <div class="links"><a href="./turno.html">${icon('cube')}Modo clássico</a>
+    <div class="links"><a href="${tactical?'./index.html':'?tatico'}">${icon(tactical?'badge':'target')}${tactical?'Jogar em primeira pessoa':'Plantão tático'}</a><a href="./turno.html">${icon('cube')}Modo clássico</a>
     ${button('gallery',icon('film')+'Vídeos')}</div>
-  </div><footer><span>${icon('pin')}Mina Serrote <b>/</b> AL</span><span>05 ataques <b>/</b> Tempo real</span></footer>`;
+  </div><footer><span>${icon('pin')}Mina Serrote <b>/</b> AL</span><span>${tactical?'05 ataques':'05 colegas'} <b>/</b> Tempo real</span></footer>`;
 }
 function briefing(){
   cancelAnimationFrame(frame);game=null;paused=false;
@@ -105,7 +106,8 @@ function briefing(){
       <blockquote>“Olá, pessoal! Hoje a <strong>Mina Serrote</strong> está na mira de uma campanha de golpes. Cada pino da maquete é um colega nosso sendo atacado. Inspecione as telas e aja pelos botões. Se algo der errado, acione o Wagner, o Carlos e o Thiago, da resposta a incidentes.”</blockquote>
       <audio id="briefAudio" preload="metadata" src="assets/media/b5007230054a0fc8.mp3"></audio>
       <div class="player">${button('listen',icon('play')+'Ouvir Sérgio')}<div aria-hidden="true"><i></i></div><time>00:00</time></div>
-      ${next('begin','Assumir o plantão')}
+      ${tactical?'':'<p class="turnIntro">Você começa como <b>Júlia, do Bloco H</b>. Duas mensagens de Paulo acabam de chegar à sua caixa de entrada.</p>'}
+      ${next('begin',tactical?'Assumir o plantão':'Abrir meu e-mail')}
     </div>
   </section>`;
   window.scrollTo(0,0);main.focus({preventScroll:true});
@@ -451,7 +453,7 @@ document.addEventListener('click',e=>{
     case 'home':home();break;
     case 'start':briefing();break;
     case 'listen':listen();break;
-    case 'begin':start();break;
+    case 'begin':if(tactical)start();else Colega.start();break;
     case 'site':game.act(b.dataset.k);break;
     case 'call':game.call();break;
     case 'deny':game.deny();break;
@@ -469,7 +471,7 @@ document.addEventListener('click',e=>{
       else if($('#briefAudio'))listen();
       else tone();break;
     default:playDecision(b.dataset.a,b);break;
-    case 'help':popup('Plantão em tempo real',`<p>Durante o ataque, use o rádio e aja na maquete. Proteja os destinos amarelos e isole os terminais vermelhos quando a TI chegar.</p><p>Negue pedidos de login, corte envios indevidos e trave a catraca. Abra Rádio e registros para ouvir a equipe e examinar documentos. O relógio roda a 20% enquanto você lê. Depois da contenção, leia sem limite e escolha na maquete para onde enviar a equipe móvel.</p><p>Esta é uma simulação. Na empresa, informe o incidente pelos canais oficiais e deixe as intervenções técnicas com a equipe autorizada.</p>`);break;
+    case 'help':if(!tactical){Colega.help();break;}popup('Plantão em tempo real',`<p>Durante o ataque, use o rádio e aja na maquete. Proteja os destinos amarelos e isole os terminais vermelhos quando a TI chegar.</p><p>Negue pedidos de login, corte envios indevidos e trave a catraca. Abra Rádio e registros para ouvir a equipe e examinar documentos. O relógio roda a 20% enquanto você lê. Depois da contenção, leia sem limite e escolha na maquete para onde enviar a equipe móvel.</p><p>Esta é uma simulação. Na empresa, informe o incidente pelos canais oficiais e deixe as intervenções técnicas com a equipe autorizada.</p>`);break;
     case 'gallery':popup('Cenas da mina','<div id="film"></div><div class="filmList">'+films.map(([title],k)=>`<button data-a="film" data-i="${k}">${num(k+1)} · ${title}</button>`).join('')+'</div>');film(0);break;
     case 'film':film(Number(b.dataset.i));break;
     case 'close':case 'resume':dialog.close();break;
